@@ -1,0 +1,175 @@
+
+
+<%- include('../partials/header', {
+  title: 'Quản lý đơn hàng - ComputerHub'
+}) %>
+
+<div class="admin-head">
+  <div>
+    <span class="kicker">ComputerHub Admin</span>
+    <h1 class="page-title">Quản lý đơn hàng</h1>
+    <p>Xác nhận đơn, quản lý thanh toán và điểm thành viên.</p>
+  </div>
+
+  <a href="/" class="btn secondary">
+    Về trang chủ
+  </a>
+</div>
+
+<section class="panel">
+  <div class="table-wrap">
+
+<table class="admin-orders-table">
+  <thead>
+    <tr>
+      <th>Đơn hàng</th>
+      <th>Khách hàng</th>
+      <th>Tổng tiền</th>
+      <th>Thanh toán</th>
+      <th>Trạng thái</th>
+      <th>Thao tác</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% orders.forEach(order => { %>
+      <tr>
+        <td><%= order._id %></td>
+
+        <td>
+          <%= order.user?.fullName ||
+              order.customerEmail ||
+              'Khách hàng' %>
+        </td>
+
+        <td>
+          <%= Number(order.totalAmount || 0).toLocaleString('vi-VN') %>đ
+        </td>
+
+        <td>
+          <%= order.paymentMethod %>
+          /
+          <%= order.paymentStatus %>
+        </td>
+
+        <td><%= order.status %></td>
+
+        <td class="actions">
+
+<a class="btn secondary small-btn"
+   href="/admin/orders/<%= order._id %>">
+  Xem chi tiết
+</a>
+
+          <% if (order.status === 'pending') { %>
+            <button data-id="<%= order._id %>"
+                    data-action="confirm">
+              Xác nhận đơn
+            </button>
+          <% } %>
+
+          <% if (
+  order.paymentStatus === 'unpaid' &&
+  order.paymentMethod === 'cod'
+) { %>
+            <button data-id="<%= order._id %>"
+                    data-action="paid">
+              Đã nhận tiền
+            </button>
+          <% } %>
+
+          <% if (order.status === 'confirmed') { %>
+            <button data-id="<%= order._id %>"
+                    data-action="ship">
+              Bắt đầu giao
+            </button>
+          <% } %>
+
+          <% if (order.status === 'shipping' &&
+                 order.paymentStatus === 'paid') { %>
+            <button data-id="<%= order._id %>"
+                    data-action="complete">
+              Hoàn tất & cộng điểm
+            </button>
+          <% } %>
+
+          <% if (['pending', 'confirmed'].includes(order.status) &&
+                 order.paymentStatus === 'unpaid') { %>
+            <button data-id="<%= order._id %>"
+                    data-action="cancel">
+              Hủy đơn
+            </button>
+          <% } %>
+
+          <% if (order.paymentStatus === 'paid' &&
+                 order.status !== 'cancelled') { %>
+            <button data-id="<%= order._id %>"
+                    data-action="refund">
+              Đã hoàn tiền thật
+            </button>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('button[data-action]')
+    .forEach(button => {
+      button.addEventListener('click', async () => {
+        const action = button.dataset.action;
+        const id = button.dataset.id;
+
+        let question = 'Xác nhận thao tác này?';
+
+        if (action === 'paid') {
+          question = 'Bạn đã kiểm tra tiền thực sự vào tài khoản hoặc đã nhận tiền COD chưa?';
+        }
+
+        if (action === 'complete') {
+          question = 'Hàng đã giao thành công và khách đã thanh toán đủ tiền chưa?';
+        }
+
+        if (action === 'refund') {
+          question = 'Bạn đã hoàn tiền thật cho khách chưa? Thao tác này sẽ xử lý thu hồi và hoàn điểm.';
+        }
+
+        if (!confirm(question)) return;
+
+        button.disabled = true;
+
+        try {
+          const response = await fetch(
+            `/api/orders/${encodeURIComponent(id)}/${action}`,
+            {
+              method: 'POST',
+              credentials: 'same-origin'
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || 'Thao tác thất bại.');
+          }
+
+          alert(
+            data.pointsEarned !== undefined
+              ? `Thành công! Điểm thưởng: ${data.pointsEarned}`
+              : 'Thao tác thành công.'
+          );
+
+          window.location.reload();
+
+        } catch (error) {
+          alert(error.message);
+          button.disabled = false;
+        }
+      });
+    });
+</script>
+
+<%- include('../partials/footer') %>

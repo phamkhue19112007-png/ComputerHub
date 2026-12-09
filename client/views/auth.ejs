@@ -1,0 +1,75 @@
+<%- include('partials/header',{title:mode==='login'?'Đăng nhập - ComputerHub':'Đăng ký - ComputerHub'}) %>
+<section class="auth-shell reveal">
+  <aside class="auth-aside">
+    <div class="auth-aside-content">
+      <span class="eyebrow auth-eyebrow">ComputerHub account</span>
+      <h2><%= mode==='login'?'Chào mừng bạn quay lại.':'Tạo tài khoản ComputerHub.' %></h2>
+      <p><%= mode==='login'?'Đăng nhập để tiếp tục mua sắm và quản lý tài khoản của bạn.':'Chỉ mất chưa tới một phút để bắt đầu mua sắm và lưu lịch sử đơn hàng.' %></p>
+      <div class="auth-benefits">
+        <div class="auth-benefit"><span class="auth-check">✓</span><div><b>Quản lý tài khoản</b><span>Lưu thông tin cá nhân và theo dõi hoạt động mua sắm.</span></div></div>
+        <div class="auth-benefit"><span class="auth-check">✓</span><div><b>Lịch sử đơn hàng</b><span>Xem lại sản phẩm, tổng tiền và trạng thái đơn hàng.</span></div></div>
+        <div class="auth-benefit"><span class="auth-check">✓</span><div><b>Bảo mật mật khẩu</b><span>Mật khẩu được băm bằng bcrypt trước khi lưu vào MongoDB.</span></div></div>
+      </div>
+      <div class="auth-visual" aria-hidden="true">
+        <span class="auth-orb auth-orb-one"></span>
+        <span class="auth-orb auth-orb-two"></span>
+        <div class="auth-device"><span></span><i></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="auth-card">
+    <div class="auth-tabs" aria-label="Chọn đăng nhập hoặc đăng ký">
+      <a class="auth-tab <%= mode==='login'?'active':'' %>" href="/login">Đăng nhập</a>
+      <a class="auth-tab <%= mode==='register'?'active':'' %>" href="/register">Đăng ký</a>
+    </div>
+
+    <div class="auth-heading">
+      <span class="auth-mini-icon"><%= mode==='login'?'↳':'+' %></span>
+      <div>
+        <h1><%= mode==='login'?'Đăng nhập tài khoản':'Tạo tài khoản mới' %></h1>
+        <p class="muted"><%= mode==='login'?'Nhập email và mật khẩu để tiếp tục.':'Điền thông tin bên dưới để đăng ký.' %></p>
+      </div>
+    </div>
+
+    <% if(error){ %><div class="error auth-error" role="alert"><span>!</span><%= error %></div><% } %>
+
+    <form method="post" action="<%= mode==='login'?'/login':'/register' %>" class="auth-form" autocomplete="<%= mode==='login'?'on':'off' %>">
+      <% if(mode==='register'){ %>
+        <div class="auth-field">
+          <label for="full_name">Họ và tên</label>
+          <div class="input-wrap"><span class="input-icon">◉</span><input id="full_name" name="full_name" value="<%= values?.full_name || '' %>" placeholder="Nguyễn Văn A" minlength="2" autocomplete="name" required></div>
+        </div>
+      <% } %>
+
+      <div class="auth-field">
+        <label for="email">Email</label>
+        <div class="input-wrap"><span class="input-icon">@</span><input id="email" type="email" name="email" value="<%= values?.email || '' %>" placeholder="ban@example.com" autocomplete="email" required></div>
+      </div>
+
+      <div class="auth-field">
+        <div class="label-row"><label for="password">Mật khẩu</label><% if(mode==='login'){ %><span class="small muted">Tối thiểu 8 ký tự</span><% } %></div>
+        <div class="input-wrap"><span class="input-icon">⌁</span><input id="password" type="password" name="password" minlength="8" placeholder="Tối thiểu 8 ký tự" autocomplete="<%= mode==='login'?'current-password':'new-password' %>" required><button class="password-toggle" type="button" data-password-toggle="password" aria-label="Hiện mật khẩu">👁</button></div>
+      </div>
+
+      <% if(mode==='register'){ %>
+        <div class="auth-field">
+          <label for="confirm_password">Nhập lại mật khẩu</label>
+          <div class="input-wrap"><span class="input-icon">✓</span><input id="confirm_password" type="password" name="confirm_password" minlength="8" placeholder="Nhập lại mật khẩu" autocomplete="new-password" required><button class="password-toggle" type="button" data-password-toggle="confirm_password" aria-label="Hiện mật khẩu">👁</button></div>
+        </div>
+        <p class="password-hint">Mật khẩu cần ít nhất 8 ký tự. Hệ thống không lưu mật khẩu dạng văn bản thường.</p>
+      <% } %>
+
+      <button class="btn auth-submit" type="submit"><span><%= mode==='login'?'Đăng nhập':'Tạo tài khoản' %></span><b>→</b></button>
+    </form>
+
+    <% if(mode==='login'){ %>
+      <p class="auth-foot">Chưa có tài khoản? <a class="link" href="/register">Đăng ký miễn phí</a></p>
+    <% } else { %>
+      <p class="auth-foot">Đã có tài khoản? <a class="link" href="/login">Đăng nhập ngay</a></p>
+    <% } %>
+
+    <div class="auth-security"><span>🔒</span><span>Phiên đăng nhập được quản lý bằng Express Session và MongoDB.</span></div>
+  </div>
+</section>
+<%- include('partials/footer') %>

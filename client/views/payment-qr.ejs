@@ -1,0 +1,232 @@
+
+<%- include('partials/header', {
+  title: 'Thanh toán QR - ComputerHub'
+}) %>
+
+<section class="panel payment-receipt">
+
+  <span class="kicker">COMPUTERHUB • THANH TOÁN</span>
+  <h1 class="page-title">Thanh toán bằng mã QR</h1>
+
+  <p class="muted">
+    Mã đơn: <strong><%= orderId %></strong>
+  </p>
+
+  <div
+    id="qrPayment"
+    data-order-id="<%= orderId %>"
+    style="padding:22px; border:1px solid #dce3f2; border-radius:18px"
+  >
+    <p id="qrMessage" role="status" aria-live="polite">
+      Đang kiểm tra trạng thái thanh toán...
+    </p>
+
+    <div id="qrResult"></div>
+  </div>
+
+  <p class="small muted" style="margin-top:16px">
+    Chỉ chuyển khoản theo QR và số tiền được hệ thống xác nhận.
+    Không chuyển tiền lần thứ hai nếu đã thanh toán.
+  </p>
+
+  <a
+  class="btn secondary"
+  href="/orders/<%= orderId %>/tracking"
+>
+  Theo dõi đơn hàng
+</a>
+
+  <a class="btn secondary" href="/profile">
+    Về tài khoản
+  </a>
+</section>
+
+<script>
+(async function () {
+  const root = document.getElementById('qrPayment');
+  const orderId = root.dataset.orderId;
+  const message = document.getElementById('qrMessage');
+  const result = document.getElementById('qrResult');
+
+  const api = `/api/payos/${encodeURIComponent(orderId)}`;
+
+  let timer = null;
+
+  async function readState() {
+    const response = await fetch(`${api}/state`, {
+      credentials: 'same-origin'
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || 'Không tải được đơn.');
+    }
+
+    return data;
+  }
+
+  async function refreshStatus() {
+    try {
+      const state = await readState();
+
+      if (state.paymentStatus === 'paid') {
+        message.textContent = 'Thanh toán đã được xác nhận thành công!';
+
+        // QR không cần hiển thị nữa sau khi đã thanh toán
+        result.replaceChildren();
+
+        if (timer) clearInterval(timer);
+        return;
+      }
+
+      if (
+        state.orderStatus === 'cancelled' ||
+        state.paymentStatus === 'refunded'
+      ) {
+        message.textContent =
+          'Đơn không còn ở trạng thái chờ thanh toán.';
+
+        result.replaceChildren();
+
+        if (timer) clearInterval(timer);
+        return;
+      }
+
+      message.textContent =
+        'Đang chờ xác nhận thanh toán từ payOS.';
+
+    } catch (error) {
+      message.textContent =
+        'Không thể cập nhật trạng thái. Bạn có thể tải lại trang.';
+    }
+  }
+
+  async function showQr() {
+    try {
+      const state = await readState();
+
+      if (state.paymentStatus === 'paid') {
+        message.textContent = 'Đơn đã thanh toán thành công.';
+        return;
+      }
+
+      if (
+  !['pending', 'confirmed'].includes(
+    state.orderStatus
+  ) ||
+  state.paymentStatus !== 'unpaid'
+) {
+  message.textContent =
+    'Đơn hàng không còn đủ điều kiện thanh toán.';
+
+  result.replaceChildren();
+
+  return;
+}
+
+      if (!state.ready) {
+        message.textContent =
+          'payOS chưa được kích hoạt. Chưa thể tạo QR thật.';
+        return;
+      }
+
+      message.textContent = 'Đang tải mã QR...';
+
+      const response = await fetch(`${api}/qr`, {
+        method: 'POST',
+        credentials: 'same-origin',
+       headers: {
+  'Content-Type': 'application/json',
+
+  'X-CSRF-Token':
+    document.querySelector(
+      'meta[name="csrf-token"]'
+    )?.content || ''
+},
+        body: JSON.stringify({})
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Không thể tạo QR.');
+      }
+
+      const image = document.createElement('img');
+      image.src = data.qrImage;
+      image.alt = 'Mã QR chuyển khoản';
+      image.width = 320;
+image.className = 'payment-qr-image';
+      image.style.maxWidth = '100%';
+
+      const info = document.createElement('div');
+     info.className = 'payment-bank-info';
+
+      const lines = [
+        `Ngân hàng (BIN): ${data.bin || ''}`,
+        `Người nhận: ${data.accountName || ''}`,
+        `Số tài khoản: ${data.accountNumber || ''}`,
+        `Số tiền: ${Number(data.amount).toLocaleString('vi-VN')}đ`,
+        `Nội dung: ${data.description || ''}`
+      ];
+
+      lines.forEach(line => {
+        const p = document.createElement('p');
+        p.textContent = line;
+        info.appendChild(p);
+      });
+
+      const link = document.createElement('a');
+      link.href = data.checkoutUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.className = 'btn';
+      link.textContent = 'Mở trang thanh toán payOS';
+
+      const box = document.createElement('div');
+     box.className = 'payment-qr-card';
+     const printButton = document.createElement('button');
+
+printButton.type = 'button';
+
+printButton.className =
+  'btn secondary payment-print-btn';
+
+printButton.textContent = 'In mã QR thanh toán';
+
+printButton.addEventListener('click', () => {
+  window.print();
+});
+
+const actions = document.createElement('div');
+
+actions.className = 'payment-actions';
+
+actions.append(link, printButton);
+
+box.append(image, info, actions);
+
+      result.replaceChildren(box);
+
+      message.textContent =
+        'Quét mã QR để thanh toán. Đang chờ xác nhận...';
+
+    timer = setInterval(refreshStatus, 5000);
+
+    await refreshStatus();
+
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  }
+
+  window.addEventListener('pagehide', () => {
+    if (timer) clearInterval(timer);
+  });
+
+  await showQr();
+})();
+</script>
+
+<%- include('partials/footer') %>

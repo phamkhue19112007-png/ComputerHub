@@ -1,0 +1,5 @@
+COMPUTERHUB FRONTEND ONLY
+
+Mục đích: dùng lại giao diện V5 trong project MongoDB Atlas mới.
+Chỉ gồm views + public + tài liệu ghép backend.
+Không chứa SQLite, Docker hay backend V5.

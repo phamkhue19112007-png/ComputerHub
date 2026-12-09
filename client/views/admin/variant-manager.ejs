@@ -1,0 +1,395 @@
+
+<%- include('../partials/header', {
+  title: 'SKU & biến thể - ComputerHub'
+}) %>
+
+<main class="page-shell" style="max-width:1250px;margin:auto;padding:24px">
+
+  <div class="admin-head">
+    <h1>Quản lý SKU & biến thể</h1>
+    <p>Tạo SKU, chỉnh sửa phiên bản, giá và tồn kho.</p>
+  </div>
+
+  <p id="skuNotice"
+     data-token="<%= skuAdminToken %>"
+     role="status"></p>
+
+  <section class="panel">
+    <h2>1. SKU sản phẩm gốc</h2>
+
+    <% products.filter(p => p.isActive === true).forEach(p => { %>
+      <form class="skuBaseForm"
+            data-id="<%= p._id %>"
+            style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+
+        <span style="flex:1"><%= p.name %></span>
+
+        <input name="sku"
+               value="<%= p.sku || '' %>"
+               placeholder="Để trống để sinh SKU">
+
+        <button type="submit" class="btn secondary">
+          Lưu SKU
+        </button>
+      </form>
+    <% }) %>
+  </section>
+
+  <section class="panel" style="margin-top:20px">
+    <h2>2. Tạo biến thể mới</h2>
+
+    <form id="newVariantForm" class="form-grid">
+
+      <label>Sản phẩm
+        <select name="productId" required>
+          <% products.filter(p => p.isActive).forEach(p => { %>
+            <option value="<%= p._id %>">
+              <%= p.name %>
+            </option>
+          <% }) %>
+        </select>
+      </label>
+
+      <label>Tên biến thể
+        <input name="variantName"
+               placeholder="RAM 32GB, SSD 1TB"
+               required>
+      </label>
+
+      <label>SKU
+        <input name="sku"
+               placeholder="Để trống để tự sinh">
+      </label>
+
+      <label>Giá bán (đ)
+        <input type="number"
+               name="price"
+               min="0"
+               step="1"
+               required>
+      </label>
+
+      <label>Tồn kho
+        <input type="number"
+               name="stock"
+               min="0"
+               step="1"
+               required>
+      </label>
+
+      <label>Màu sắc
+        <input name="color" placeholder="Đen">
+      </label>
+
+      <label>RAM
+        <input name="memory" placeholder="32GB">
+      </label>
+
+      <label>SSD
+        <input name="storage" placeholder="1TB">
+      </label>
+
+      <label>Kích thước
+        <input name="size" placeholder="15.6 inch">
+      </label>
+
+
+<label style="grid-column:1/-1">
+  Ảnh riêng của biến thể (tối đa 5 ảnh)
+
+  <textarea
+    name="images"
+    rows="3"
+    placeholder="/images/products/ban-phim-87-den.jpg"
+  ></textarea>
+
+  <small>
+    Mỗi dòng nhập một đường dẫn ảnh.
+    Để trống nếu dùng ảnh sản phẩm gốc.
+  </small>
+</label>
+
+
+      <button type="submit" class="btn">
+        Tạo biến thể
+      </button>
+    </form>
+  </section>
+
+  <section class="panel" style="margin-top:20px">
+    <h2>3. Danh sách biến thể</h2>
+
+    <% variants.forEach(v => {
+      const product = products.find(p =>
+        String(p._id) === String(v.productId)
+      );
+    %>
+      <div style="padding:15px;border:1px solid #ddd;border-radius:12px;margin-bottom:15px">
+
+        <h3>
+          <%= product?.name || 'Sản phẩm không còn' %>
+          — <%= v.sku %>
+        </h3>
+
+        <p>
+          <%= v.isActive ? 'Đang bán' : 'Đã ẩn' %>
+        </p>
+
+<form
+  class="skuEditForm form-grid"
+  data-id="<%= v._id %>"
+>
+
+          <label>Tên
+            <input name="variantName"
+                   value="<%= v.variantName %>" required>
+          </label>
+
+          <label>Giá
+            <input type="number" name="price"
+                   value="<%= v.price %>" required>
+          </label>
+
+          <label>Tồn kho
+            <input type="number" name="stock"
+                   value="<%= v.stock %>" required>
+          </label>
+
+          <label>Màu
+            <input name="color"
+                   value="<%= v.attributes?.color || '' %>">
+          </label>
+
+          <label>RAM
+            <input name="memory"
+                   value="<%= v.attributes?.memory || '' %>">
+          </label>
+
+          <label>SSD
+            <input name="storage"
+                   value="<%= v.attributes?.storage || '' %>">
+          </label>
+
+          <label>Kích thước
+            <input name="size"
+                   value="<%= v.attributes?.size || '' %>">
+          </label>
+
+
+<label style="grid-column:1/-1">
+  Ảnh riêng của biến thể
+
+  <textarea
+    name="images"
+    rows="3"
+    placeholder="/images/products/ten-anh.jpg"
+  ><%= (v.images || []).join('\n') %></textarea>
+</label>
+
+
+          <button type="submit" class="btn secondary">
+            Cập nhật
+          </button>
+        </form>
+
+        <button class="skuStatus btn secondary"
+                data-id="<%= v._id %>"
+                data-active="<%= !!v.isActive %>"
+                type="button">
+
+          <%= v.isActive ? 'Ẩn biến thể' : 'Bật bán lại' %>
+        </button>
+      </div>
+    <% }) %>
+  </section>
+</main>
+
+<script>
+(() => {
+  const notice = document.getElementById('skuNotice');
+  const token = notice.dataset.token;
+
+  async function send(url, method, data) {
+    const response = await fetch(url, {
+      method,
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-SKU-CSRF': token
+      },
+      body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || 'Thao tác thất bại.');
+    }
+
+    return result;
+  }
+
+  function formData(form) {
+    return Object.fromEntries(new FormData(form).entries());
+  }
+
+  async function save(url, method, data) {
+    try {
+      notice.textContent = 'Đang lưu...';
+      await send(url, method, data);
+      location.reload();
+    } catch (error) {
+      notice.textContent = error.message;
+      notice.scrollIntoView();
+    }
+  }
+
+  document.getElementById('newVariantForm')
+    .addEventListener('submit', event => {
+      event.preventDefault();
+
+      save(
+        '/admin/variants/api',
+        'POST',
+        formData(event.currentTarget)
+      );
+    });
+
+  document.querySelectorAll('.skuBaseForm').forEach(form => {
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+
+      save(
+        '/admin/variants/api/base/' + form.dataset.id,
+        'PUT',
+        formData(form)
+      );
+    });
+  });
+
+  document.querySelectorAll('.skuEditForm').forEach(form => {
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+
+      save(
+        '/admin/variants/api/' + form.dataset.id,
+        'PUT',
+        formData(form)
+      );
+    });
+  });
+
+  document.querySelectorAll('.skuStatus').forEach(button => {
+    button.addEventListener('click', () => {
+      save(
+        '/admin/variants/api/' +
+          button.dataset.id + '/status',
+        'PATCH',
+        {
+          isActive: button.dataset.active !== 'true'
+        }
+      );
+    });
+  });
+})();
+</script>
+
+
+<script>
+(() => {
+  const form = document.getElementById('newVariantForm');
+  if (!form) return;
+
+  const select = form.querySelector('[name="productId"]');
+  if (!select) return;
+
+  // Bỏ dấu tiếng Việt để nhận biết tên sản phẩm
+  function normalize(text) {
+    return String(text || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
+  }
+
+  // Hiện hoặc ẩn một trường thông tin
+  function showField(name, visible) {
+    const input = form.elements.namedItem(name);
+    if (!input) return;
+
+    const label = input.closest('label');
+
+    if (label) {
+      label.style.display = visible ? '' : 'none';
+    }
+
+    input.disabled = !visible;
+
+    if (!visible) {
+      input.value = '';
+    }
+  }
+
+  function updateFields() {
+    const selectedName =
+      select.selectedOptions[0]?.textContent || '';
+
+    const name = normalize(selectedName);
+
+    let fields = ['color', 'memory', 'storage', 'size'];
+
+    const isKeyboard =
+      /ban phim|keyboard/.test(name);
+
+    if (isKeyboard) {
+      fields = ['color', 'size'];
+
+    } else if (/laptop|may tinh|desktop/.test(name)) {
+      fields = ['color', 'memory', 'storage', 'size'];
+
+    } else if (/ram|bo nho/.test(name)) {
+      fields = ['color', 'memory'];
+
+    } else if (/ssd|hdd|o cung/.test(name)) {
+      fields = ['storage', 'size'];
+
+    } else if (
+      /chuot|mouse|tai nghe|man hinh|monitor|gia do/.test(name)
+    ) {
+      fields = ['color', 'size'];
+    }
+
+    for (const field of [
+      'color', 'memory', 'storage', 'size'
+    ]) {
+      showField(field, fields.includes(field));
+    }
+
+    const variantName = form.elements.namedItem(
+      'variantName'
+    );
+
+    if (variantName) {
+      variantName.placeholder = isKeyboard
+        ? '87 phím - Switch đỏ - Đen'
+        : 'Nhập tên phiên bản phù hợp';
+    }
+
+    const sizeInput = form.elements.namedItem('size');
+
+    if (sizeInput) {
+      sizeInput.placeholder = isKeyboard
+        ? '87 phím hoặc 104 phím'
+        : 'Kích thước sản phẩm';
+    }
+  }
+
+  select.addEventListener('change', updateFields);
+
+  // Thiết lập ngay khi mở trang
+  updateFields();
+})();
+</script>
+
+
+<%- include('../partials/footer') %>

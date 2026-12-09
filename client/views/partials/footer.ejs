@@ -1,0 +1,98 @@
+  </main>
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span class="brand-word">COMPUTER<span>HUB</span></span></a>
+        
+        <p>
+  ComputerHub mang đến trải nghiệm mua sắm
+  máy tính, laptop, linh kiện và phụ kiện công nghệ
+  với thông tin cấu hình rõ ràng,
+  quản lý đơn hàng thuận tiện
+  và đánh giá từ khách hàng đã mua sản phẩm.
+</p>
+
+       
+<div class="footer-badges">
+  <span>Thông tin minh bạch</span>
+  <span>Đánh giá đã xác minh</span>
+  <span>Theo dõi đơn hàng</span>
+</div>
+     
+
+</div>
+      
+
+<div class="footer-col">
+  <h4>Khám phá sản phẩm</h4>
+
+  <a href="/products">Tất cả sản phẩm</a>
+
+  <a href="/products?category=laptop">Laptop</a>
+
+  <a href="/products?category=pc">Máy tính PC</a>
+
+  <a href="/products?category=linh-kien">Linh kiện</a>
+
+  <a href="/products?category=phu-kien">Phụ kiện</a>
+</div>
+      
+
+<div class="footer-col">
+  <h4>Tài khoản của bạn</h4>
+
+  <% if (user) { %>
+
+    <a href="/profile">Thông tin cá nhân</a>
+
+    <a href="/profile">Địa chỉ và lịch sử mua hàng</a>
+
+  <% } else { %>
+
+    <a href="/login">Đăng nhập</a>
+
+    <a href="/register">Đăng ký thành viên</a>
+
+  <% } %>
+
+  <a href="/cart">Giỏ hàng của bạn</a>
+
+  <a href="/checkout">Thanh toán</a>
+</div>
+      
+
+<div class="footer-col">
+  <h4>Thông tin mua sắm</h4>
+
+  <span>Miễn phí vận chuyển từ 20 triệu đồng</span>
+
+  <span>Quản lý đơn hàng trực tuyến</span>
+
+  <span>Đánh giá từ người mua hàng</span>
+
+  <span>Hỗ trợ giao diện sáng và tối</span>
+
+  <a href="#main-content">Trở về đầu nội dung ↑</a>
+</div>
+    
+
+</div>
+   
+
+<div class="footer-bottom">
+  <span>
+    © <%= new Date().getFullYear() %> ComputerHub.
+    Đồ án website thương mại điện tử.
+  </span>
+
+  <span>
+    Đơn vị tiền tệ: VNĐ
+  </span>
+</div>
+  
+
+</footer>
+  <div class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+ <script src="/socket.io/socket.io.js"></script>
+</body>
+</html>

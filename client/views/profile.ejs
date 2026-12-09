@@ -1,0 +1,567 @@
+<%- include('partials/header',{title:'Tài khoản - ComputerHub'}) %>
+<div class="profile-head"><div class="profile-chip">
+  
+ <span class="profile-avatar">
+  <% if (profile.avatar) { %>
+
+    <img
+      src="<%= profile.avatar %>"
+      alt="Ảnh đại diện"
+      class="profile-avatar-image"
+    >
+
+  <% } else { %>
+
+    <%= profile.full_name
+      .slice(0, 1)
+      .toUpperCase() %>
+
+  <% } %>
+</span>
+
+  <div><span class="kicker">My account</span><h1 class="page-title" style="font-size:34px"><%= profile.full_name %></h1><div class="muted small">Thành viên từ <%= dateTime(profile.created_at) %></div></div></div><a class="btn secondary" href="/products">Tiếp tục mua sắm</a></div>
+
+  <section class="panel profile-photo-panel">
+
+  <div>
+    <h2>Ảnh đại diện</h2>
+
+    <p class="panel-subtitle">
+      Cá nhân hóa tài khoản ComputerHub.
+      Hỗ trợ JPEG, PNG và WebP, tối đa 2 MiB.
+    </p>
+  </div>
+
+  <form
+    method="post"
+    action="/profile/avatar"
+    enctype="multipart/form-data"
+  >
+    <input
+      type="hidden"
+      name="_account_token"
+      value="<%= accountToken %>"
+    >
+
+    <input
+      type="file"
+      name="avatar"
+      accept="image/jpeg,image/png,image/webp"
+      aria-label="Chọn ảnh đại diện"
+      required
+    >
+
+    <button type="submit" class="btn">
+      Cập nhật ảnh
+    </button>
+  </form>
+
+  <% if (profile.avatar) { %>
+
+    <form
+      method="post"
+      action="/profile/avatar/delete"
+      onsubmit="return confirm('Xóa ảnh đại diện?')"
+    >
+      <input
+        type="hidden"
+        name="_account_token"
+        value="<%= accountToken %>"
+      >
+
+      <button
+        type="submit"
+        class="account-danger-btn"
+      >
+        Xóa ảnh đại diện
+      </button>
+    </form>
+
+  <% } %>
+
+</section>
+
+  <div class="profile-grid">
+  <section class="panel"><h2>Thông tin cá nhân</h2><p class="panel-subtitle">Cập nhật tên và email tài khoản.</p>
+    
+
+   <form
+  method="post"
+  action="/profile"
+  class="account-form"
+>
+  <input
+    type="hidden"
+    name="_account_token"
+    value="<%= accountToken %>"
+  >
+
+  <label for="profileName">Họ và tên</label>
+
+  <input
+    id="profileName"
+    name="full_name"
+    value="<%= profile.full_name %>"
+    maxlength="100"
+    required
+  >
+
+  <label for="profileEmail">Email</label>
+
+  <input
+    id="profileEmail"
+    type="email"
+    name="email"
+    value="<%= profile.email %>"
+    maxlength="254"
+    required
+  >
+
+  <label for="profilePhone">Số điện thoại</label>
+
+  <input
+    id="profilePhone"
+    type="tel"
+    name="phone"
+    value="<%= profile.phone %>"
+    placeholder="Nhập số điện thoại"
+    maxlength="15"
+  >
+
+  <label for="profileConfirmPassword">
+    Xác nhận khi thay đổi email
+  </label>
+
+  <input
+    id="profileConfirmPassword"
+    type="password"
+    name="current_password"
+    autocomplete="current-password"
+    placeholder="Mật khẩu hiện tại"
+  >
+
+  <p class="small muted">
+    Chỉ cần nhập mật khẩu nếu bạn thay đổi email.
+  </p>
+
+  <button type="submit" class="btn">
+    Lưu thông tin cá nhân
+  </button>
+</form>
+    
+
+    <div class="loyalty-box">
+      <span class="small muted">Điểm thành viên hiện có</span>
+      <b><%= profile.loyalty_points %> điểm</b>
+      <span class="small muted">
+        Tương đương <%= money(profile.loyalty_points*POINT_VALUE_VND) %> khi sử dụng.</span></div></section>
+  <section class="panel"><h2>Bảo mật</h2><p class="panel-subtitle"><%= hasPassword?'Đổi mật khẩu bằng cách xác nhận mật khẩu hiện tại.':'Tài khoản mới chưa có mật khẩu. Hãy tạo mật khẩu trước khi đăng xuất.' %></p>
+    
+   <form
+  method="post"
+  action="/profile/password"
+  class="account-form"
+>
+  <input
+    type="hidden"
+    name="_account_token"
+    value="<%= accountToken %>"
+  >
+
+  <label for="currentPassword">
+    Mật khẩu hiện tại
+  </label>
+
+  <input
+    id="currentPassword"
+    type="password"
+    name="current_password"
+    autocomplete="current-password"
+    required
+  >
+
+  <label for="newPassword">
+    Mật khẩu mới
+  </label>
+
+  <input
+    id="newPassword"
+    type="password"
+    name="new_password"
+    autocomplete="new-password"
+    minlength="8"
+    required
+  >
+
+  <label for="confirmPassword">
+    Nhập lại mật khẩu mới
+  </label>
+
+  <input
+    id="confirmPassword"
+    type="password"
+    name="confirm_password"
+    autocomplete="new-password"
+    minlength="8"
+    required
+  >
+
+  <label class="account-checkline">
+    <input
+      type="checkbox"
+      id="showProfilePasswords"
+    >
+    Hiển thị mật khẩu đang nhập
+  </label>
+
+  <p class="small muted">
+    Bạn sẽ cần đăng nhập lại sau khi đổi mật khẩu.
+  </p>
+
+  <button type="submit" class="btn">
+    Đổi mật khẩu
+  </button>
+
+</form>
+    
+    </section>
+</div>
+<section class="panel"><div class="section-head"><div><h2>Địa chỉ giao hàng</h2><p class="panel-subtitle">Lưu nhiều địa chỉ, chọn mặc định hoặc xóa địa chỉ không còn dùng.</p></div></div><div class="address-grid"><% addresses.forEach(a=>{ %><article class="address <%= a.is_default?'default':'' %>"><h4><%= a.label %> <% if(a.is_default){ %><span class="badge">Mặc định</span><% } %></h4><p><b><%= a.recipient_name %></b> — <%= a.phone||'Chưa có SĐT' %></p><p><%= a.address_line %></p><div class="address-actions"><% if(!a.is_default){ %>
+  
+  <form method="post" action="/profile/addresses/<%= a.id %>/default">
+    <input
+  type="hidden"
+  name="_account_token"
+  value="<%= accountToken %>"
+>
+    
+    <button class="btn secondary small-btn">Đặt mặc định</button>
+  
+  </form><% } %>
+  
+ 
+
+    
+<details style="margin-top:12px">
+  <summary>Sửa địa chỉ</summary>
+
+  <form
+    method="post"
+    action="/profile/addresses/<%= a.id %>/edit"
+    class="form-grid"
+  >
+    <input
+      type="hidden"
+      name="_addr_token"
+      value="<%= addressEditCsrf %>"
+    >
+
+    <label>Nhãn địa chỉ
+      <input
+        name="label"
+        value="<%= a.label %>"
+      >
+    </label>
+
+    <label>Người nhận
+      <input
+        name="recipient_name"
+        value="<%= a.recipient_name %>"
+        required
+      >
+    </label>
+
+    <label>Số điện thoại
+      <input
+        name="phone"
+        value="<%= a.phone %>"
+        required
+      >
+    </label>
+
+    <label>Địa chỉ chi tiết
+      <input
+        name="address_line"
+        value="<%= a.address_line_raw %>"
+        required
+      >
+    </label>
+
+    <label>Phường / xã
+      <input
+        name="ward"
+        value="<%= a.ward %>"
+      >
+    </label>
+
+    <label>Quận / huyện
+      <input
+        name="district"
+        value="<%= a.district %>"
+      >
+    </label>
+
+    <label>Tỉnh / thành phố
+      <input
+        name="province"
+        value="<%= a.province %>"
+        required
+      >
+    </label>
+
+    <button type="submit" class="btn secondary">
+      Lưu thay đổi
+    </button>
+  </form>
+</details>
+
+
+  <form
+  method="post"
+  action="/profile/addresses/<%= a.id %>/delete"
+  onsubmit="return confirm('Xóa địa chỉ này?')"
+>
+  <input
+    type="hidden"
+    name="_account_token"
+    value="<%= accountToken %>"
+  >
+
+  <button
+    type="submit"
+    class="account-danger-btn"
+  >
+    Xóa địa chỉ
+  </button>
+</form>
+
+  </div>
+</article>
+<% }) %>
+</div>
+
+    <form method="post" action="/profile/addresses" class="form-grid">
+      <input
+  type="hidden"
+  name="_account_token"
+  value="<%= accountToken %>"
+>
+      <input name="label" placeholder="Nhãn: Nhà riêng, Văn phòng...">
+      <input name="recipient_name" placeholder="Người nhận" required>
+      <input name="phone" placeholder="Số điện thoại">
+      <input name="address_line" placeholder="Địa chỉ đầy đủ" required>
+      <input
+  name="province"
+  placeholder="Tỉnh / thành phố"
+  required
+>
+      <label class="checkline"><input type="checkbox" name="is_default"> Đặt làm địa chỉ mặc định</label>
+      <button class="btn">+ Thêm địa chỉ</button></form></section>
+
+  <section class="panel"><div class="section-head"><div><h2>Lịch sử mua hàng</h2><p class="panel-subtitle">Đơn mới nhất được hiển thị trước.</p></div><span class="badge"><%= orders.length %> đơn</span></div><% if(orders.length){ %><div class="table-wrap"><table><thead><tr><th>Mã đơn</th><th>Ngày mua</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Trạng thái</th>
+  
+
+</tr></thead><tbody><% orders.forEach(o=>{ %><tr>
+  
+ <td>
+
+  <b><%= o.order_number %></b>
+
+  <div style="margin-top:8px">
+
+    <a
+      class="btn secondary"
+      href="/orders/<%= o.order_number %>/tracking"
+    >
+      Theo dõi đơn hàng
+    </a>
+
+  </div>
+
+</td>
+
+<td><%= dateTime(o.created_at) %></td>
+<td><div class="order-items-mini"><% o.items.forEach(i=>{ %>
+  <span>
+  
+  <%= i.product_name %> 
+  (<%= i.variant_name %>) 
+  × <b><%= i.quantity %></b>
+
+  <% if (i.review_url) { %>
+  <a class="link" href="<%= i.review_url %>">
+    Đánh giá
+  </a>
+<% } %>
+
+ 
+
+</span><% }) %></div></td><td><b><%= money(o.total) %></b></td><td><span class="status status-<%= o.status %>"><%= o.status %></span></td>
+  
+ 
+
+</tr><% }) %></tbody></table></div><% } else { %><div class="empty-state"><div class="empty-icon">▤</div><h3>Chưa có đơn hàng</h3><p>Khi bạn mua sản phẩm, lịch sử sẽ xuất hiện tại đây.</p><a class="btn" href="/products">Mua sắm ngay</a></div><% } %></section>
+
+
+<section>
+  <h3>Điểm thành viên ComputerHub</h3>
+
+  <p>
+    Điểm khả dụng:
+    <strong id="myLoyaltyPoints">0</strong>
+  </p>
+
+  <p>
+    Điểm cần thu hồi:
+    <strong id="myLoyaltyDebt">0</strong>
+  </p>
+
+  <h4>Lịch sử điểm</h4>
+  <ul id="myLoyaltyHistory">
+    <li>Đang tải...</li>
+  </ul>
+</section>
+
+<script>
+  async function loadMyLoyalty() {
+    const response = await fetch(
+      '/api/orders/my/loyalty',
+      { credentials: 'same-origin' }
+    );
+
+    if (!response.ok) {
+      document.getElementById('myLoyaltyHistory')
+        .textContent = 'Không thể tải điểm thành viên.';
+      return;
+    }
+
+    const data = await response.json();
+
+    document.getElementById('myLoyaltyPoints')
+      .textContent = data.points;
+
+    document.getElementById('myLoyaltyDebt')
+      .textContent = data.debtPoints;
+
+    const list = document.getElementById(
+      'myLoyaltyHistory'
+    );
+
+    list.replaceChildren();
+
+    if (!data.history.length) {
+      const li = document.createElement('li');
+      li.textContent = 'Chưa có giao dịch điểm.';
+      list.appendChild(li);
+      return;
+    }
+
+    data.history.forEach(item => {
+      const li = document.createElement('li');
+      const signedPoints =
+        item.points > 0
+          ? `+${item.points}`
+          : String(item.points);
+
+      li.textContent =
+        `${item.type}: ${signedPoints} điểm — ` +
+        `${new Date(item.createdAt).toLocaleString('vi-VN')}`;
+
+      list.appendChild(li);
+    });
+  }
+
+  loadMyLoyalty();
+</script>
+
+<script>
+  (() => {
+    const toggle = document.getElementById(
+      "showProfilePasswords"
+    );
+
+    if (!toggle) return;
+
+    const fields = [
+      "currentPassword",
+      "newPassword",
+      "confirmPassword"
+    ].map(id => document.getElementById(id));
+
+    toggle.addEventListener("change", () => {
+      fields.forEach(field => {
+        if (field) {
+          field.type = toggle.checked
+            ? "text"
+            : "password";
+        }
+      });
+    });
+  })();
+</script>
+
+
+
+<% if (user && user.role === 'customer') { %>
+
+  <section class="panel account-danger-zone">
+
+    <h2>Xóa tài khoản</h2>
+
+    <p class="muted">
+      Tài khoản sẽ không còn được phép đăng nhập.
+      Lịch sử đơn hàng và các dữ liệu nghiệp vụ
+      liên quan vẫn được lưu giữ.
+    </p>
+
+    <details>
+
+      <summary class="account-danger-btn">
+        Tôi muốn xóa tài khoản
+      </summary>
+
+      <form
+        method="post"
+        action="/profile/delete"
+        class="account-form"
+        onsubmit="return confirm(
+          'Bạn có chắc muốn xóa tài khoản của mình?'
+        )"
+      >
+
+        <input
+          type="hidden"
+          name="_account_token"
+          value="<%= accountToken %>"
+        >
+
+        <label for="deleteAccountPassword">
+          Xác nhận mật khẩu hiện tại
+        </label>
+
+        <input
+          id="deleteAccountPassword"
+          type="password"
+          name="current_password"
+          autocomplete="current-password"
+          required
+        >
+
+        <button
+          type="submit"
+          class="account-danger-btn"
+        >
+          Xác nhận xóa tài khoản
+        </button>
+
+      </form>
+
+    </details>
+
+  </section>
+
+<% } %>
+
+
+
+<%- include('partials/footer') %>

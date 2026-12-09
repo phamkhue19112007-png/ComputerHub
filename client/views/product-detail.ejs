@@ -1,0 +1,797 @@
+<%- include('partials/header',{title:product.name+' - ComputerHub'}) %>
+
+<script>
+  window.productRoom = 'product:<%= product.slug %>';
+</script>
+
+<nav class="breadcrumbs"><a href="/">Trang chủ</a><span>›</span><a href="/products">Sản phẩm</a><span>›</span><a href="/products?category=<%= product.category_slug %>"><%= product.category_name %></a><span>›</span><span><%= product.name %></span></nav>
+<section class="product-detail">
+
+
+
+
+<%
+  const baseGallery = product.images.map(img => img.url);
+
+  const firstGallery = product.variants[0]?.images?.length
+    ? product.variants[0].images
+    : baseGallery;
+%>
+
+<div class="gallery-card reveal">
+
+  <img
+  class="main-img"
+  src="<%= firstGallery[0] || '/images/products/placeholder-1.svg' %>"
+  alt="<%= product.name %>"
+  decoding="async"
+  fetchpriority="high"
+>
+
+  <div class="thumbs">
+    <% firstGallery.forEach((src, index) => { %>
+      <button
+        class="thumb <%= index === 0 ? 'active' : '' %>"
+        type="button"
+      >
+        <img
+          src="<%= src %>"
+          alt="Ảnh <%= index + 1 %> của <%= product.name %>"
+        >
+      </button>
+    <% }) %>
+  </div>
+</div>
+
+
+
+
+  <div class="product-info reveal">
+    <div class="button-row"><span class="pill"><%= product.category_name %></span><% if(product.is_new){ %><span class="badge success">Sản phẩm mới</span><% } %></div>
+    <h1><%= product.name %></h1>
+    <div class="product-rating-line"><span class="stars" id="ratingStarsTop"><%= Number(ratingSummary.average)>=1?'★':'☆' %><%= Number(ratingSummary.average)>=2?'★':'☆' %><%= Number(ratingSummary.average)>=3?'★':'☆' %><%= Number(ratingSummary.average)>=4?'★':'☆' %><%= Number(ratingSummary.average)>=5?'★':'☆' %></span><b id="ratingAverageTop"><%= Number(ratingSummary.average||0).toFixed(1) %></b><span id="ratingCountTop"><%= ratingSummary.count %> lượt chấm sao</span><span>•</span><span>Thương hiệu <b><%= product.brand %></b></span></div>
+    <div class="detail-price" id="detailPrice"><%= money(product.variants[0]?.price || product.base_price) %></div>
+    <p class="lead" style="font-size:15px"><%= product.short_description %></p>
+  
+  
+    <ul class="feature-list">
+      <%
+      
+      String(product.long_description || '').split('\n').filter(Boolean).forEach(line=>{ %><li><%= line %></li><% }) %>
+    
+    </ul>
+    
+    
+    <div class="option-block">
+      <div class="option-head"><label for="variant">Chọn phiên bản</label><span class="stock-text" id="variantStock"></span></div>
+     
+
+
+<select
+  id="variant"
+  data-base-images="<%= JSON.stringify(product.images.map(img => img.url)) %>"
+>
+  <% product.variants.forEach(v => { %>
+    <option
+      value="<%= v.id %>"
+      data-name="<%= v.name %>"
+      data-sku="<%= v.sku || 'N/A' %>"
+data-is-base="<%= String(v.id) === String(product.id) %>"
+      data-price="<%= v.price %>"
+      data-stock="<%= v.stock %>"
+      data-images="<%= JSON.stringify(v.images || []) %>"
+    >
+      <%= v.name %> — <%= money(v.price) %> — SKU: <%= v.sku %>
+    </option>
+  <% }) %>
+</select>
+
+      
+      
+      <div class="selected-variant-info">
+
+  <div>
+    <span>Phiên bản:</span>
+    <strong id="selectedVariantName"></strong>
+  </div>
+
+  <div>
+    <span>Mã SKU:</span>
+    <strong id="selectedVariantSku"></strong>
+  </div>
+
+  <p
+    id="variantImageNotice"
+    class="small muted"
+    role="status"
+  ></p>
+
+</div>
+      
+  
+<div class="buy-row">
+  <input
+    id="qty"
+    type="number"
+    min="1"
+    value="1"
+    aria-label="Số lượng"
+  >
+
+  <button
+    class="btn"
+    id="addToCartBtn"
+    type="button"
+    data-product-id="<%= product.id %>"
+    data-product-name="<%= product.name %>"
+    data-product-image="<%= product.images[0]?.url || '/images/products/placeholder-1.svg' %>"
+  >
+    🛒 Thêm vào giỏ hàng
+  </button>
+</div>
+
+
+
+        
+      
+      
+      </div>
+    </div>
+    <div class="benefit-list"><div class="benefit"><b>🚚 Vận chuyển</b>Miễn phí từ 20 triệu</div><div class="benefit"><b>🔒 Thanh toán</b>Checkout rõ ràng, an toàn</div><div class="benefit"><b>★ Thành viên</b>Tích điểm cho đơn kế tiếp</div></div>
+  </div>
+</section>
+
+
+
+
+
+
+<section class="reviews reveal" id="reviews">
+  <div class="section-head">
+    <div class="section-head-copy">
+      <span class="kicker">Community</span>
+      <h2 class="section-title">Đánh giá & bình luận</h2>
+      
+<p>
+  Mọi khách hàng đều có thể xem điểm đánh giá,
+  bình luận, hình ảnh và video công khai
+  mà không cần đăng nhập.
+  Chỉ khách hàng đã mua sản phẩm,
+  hoàn tất đơn hàng và thanh toán
+  mới được gửi đánh giá.
+</p>
+ 
+    </div>
+  </div>
+
+  <div class="reviews-grid">
+    <aside>
+
+      <div class="panel rating-summary">
+        <div class="rating-big">
+          <%= Number(ratingSummary.average || 0).toFixed(1) %>
+        </div>
+
+        <div class="stars">
+          <%= '★'.repeat(Math.round(ratingSummary.average || 0)) %>
+          <%= '☆'.repeat(5 - Math.round(ratingSummary.average || 0)) %>
+        </div>
+
+
+        <div class="muted">
+          <%= ratingSummary.count %> lượt đánh giá đã mua
+        </div>
+
+        <%
+  const starCounts = [0, 0, 0, 0, 0, 0];
+
+  reviews.forEach(review => {
+    const star = Number(review.rating);
+
+    if (
+      Number.isInteger(star) &&
+      star >= 1 &&
+      star <= 5
+    ) {
+      starCounts[star]++;
+    }
+  });
+%>
+
+<div class="rating-distribution">
+
+  <% for (let star = 5; star >= 1; star--) { %>
+
+    <%
+      const percent = reviews.length
+        ? starCounts[star] / reviews.length * 100
+        : 0;
+    %>
+
+    <div class="rating-distribution-row">
+
+      <span><%= star %> ★</span>
+
+      <progress
+        max="100"
+        value="<%= percent %>"
+        aria-label="<%= star %> sao"
+      ></progress>
+
+      <span><%= starCounts[star] %></span>
+
+    </div>
+
+  <% } %>
+
+</div>
+
+      </div>
+
+      <% if (canReview) { %>
+        <form
+          id="verifiedReviewForm"
+          class="panel review-form"
+          action="/products/<%= product.slug %>/reviews"
+          method="post"
+          enctype="multipart/form-data"
+          data-token="<%= reviewToken %>"
+        >
+          <h3>Đánh giá sản phẩm đã mua</h3>
+
+          <p class="small muted">
+            Đơn của bạn đã được xác minh hoàn tất
+            và thanh toán.
+          </p>
+
+          <label for="reviewRating">Chọn sao</label>
+
+          <select id="reviewRating" name="rating" required>
+            <option value="">Chọn số sao</option>
+
+            <% for (let n = 5; n >= 1; n--) { %>
+              <option value="<%= n %>">
+                <%= '★'.repeat(n) %><%= '☆'.repeat(5-n) %>
+                — <%= n %> sao
+              </option>
+            <% } %>
+          </select>
+
+          <label for="reviewComment">
+            Nhận xét (10–1000 ký tự)
+          </label>
+
+          <textarea
+            id="reviewComment"
+            name="comment"
+            minlength="10"
+            maxlength="1000"
+            required
+            rows="5"
+            placeholder="Sản phẩm hoạt động ra sao sau khi mang về nhà?"
+          ></textarea>
+
+          <label for="reviewImages">
+            Ảnh thực tế (tối đa 5 ảnh, 5 MB/ảnh)
+          </label>
+
+          <input
+            id="reviewImages"
+            name="images"
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+          >
+
+          <label for="reviewVideo">
+            Video (MP4/WebM, tối đa 30 giây, 30 MB)
+          </label>
+
+          <input
+            id="reviewVideo"
+            name="video"
+            type="file"
+            accept="video/mp4,video/webm"
+          >
+
+          <div
+            id="reviewPreview"
+            class="review-media"
+          ></div>
+
+          <p class="small muted">
+            Không đăng thông tin cá nhân
+            trong ảnh hoặc video.
+          </p>
+
+          <p
+            id="reviewNotice"
+            role="status"
+            aria-live="polite"
+          ></p>
+
+          <button class="btn" type="submit">
+            Gửi đánh giá
+          </button>
+        </form>
+
+     <% } else if (canEditReview) { %>
+
+  <div class="panel">
+    <h3>Đánh giá của bạn</h3>
+
+    <p class="small muted">
+      Bạn có thể cập nhật trải nghiệm sử dụng
+      mà không cần tạo đánh giá mới.
+    </p>
+
+    <details>
+      <summary class="btn secondary">
+        Chỉnh sửa đánh giá
+      </summary>
+
+      <form
+        id="editReviewForm"
+        class="review-form"
+        action="/products/<%= product.slug %>/reviews/edit"
+        data-token="<%= reviewToken %>"
+      >
+        <label for="editRating">
+          Số sao đánh giá
+        </label>
+
+        <select id="editRating" name="rating" required>
+          <% for (let n = 5; n >= 1; n--) { %>
+            <option
+              value="<%= n %>"
+              <%= myReview.rating === n ? 'selected' : '' %>
+            >
+              <%= n %> sao
+            </option>
+          <% } %>
+        </select>
+
+        <label for="editComment">
+          Nội dung nhận xét
+        </label>
+
+        <textarea
+          id="editComment"
+          name="comment"
+          minlength="10"
+          maxlength="1000"
+          rows="5"
+          required
+        ><%= myReview.comment %></textarea>
+
+        <p class="small muted">
+          Ảnh và video hiện có sẽ được giữ nguyên.
+        </p>
+
+        <p id="editReviewNotice" role="status"></p>
+
+        <button class="btn" type="submit">
+          Lưu thay đổi
+        </button>
+      </form>
+    </details>
+  </div>
+
+<% } else { %>
+
+        <div class="panel">
+         
+<h3>
+  <%= alreadyReviewed
+    ? 'Bạn đã đánh giá sản phẩm này'
+    : 'Bạn muốn đánh giá sản phẩm?' %>
+</h3>
+
+<p>
+  <%= !user
+    ? 'Bạn có thể xem tất cả đánh giá công khai mà không cần đăng nhập. Hãy đăng nhập nếu muốn viết đánh giá.'
+    : alreadyReviewed
+      ? 'Mỗi tài khoản chỉ có một đánh giá cho mỗi sản phẩm.'
+      : 'Bạn cần mua sản phẩm, hoàn tất đơn hàng, thanh toán và chưa được hoàn tiền để có thể viết đánh giá.' %>
+</p>
+
+
+<% if (!user) { %>
+  <a class="btn secondary" href="/login">
+    Đăng nhập để viết đánh giá
+  </a>
+<% } %>
+
+
+        </div>
+
+      <% } %>
+    </aside>
+
+    <div class="panel" id="reviewList">
+
+      <div id="reviewRefreshNotice" hidden role="status">
+  <p>Có đánh giá mới hoặc vừa được cập nhật.</p>
+
+  <button
+    type="button"
+    class="btn secondary"
+    id="reviewRefreshBtn"
+  >
+    Cập nhật danh sách
+  </button>
+</div>
+
+<% if (reviews.length) { %>
+
+  <div class="review-toolbar">
+
+    <div class="review-filter-field">
+      <label for="reviewStarFilter">Mức đánh giá</label>
+
+      <select id="reviewStarFilter">
+        <option value="all">Tất cả đánh giá</option>
+        <option value="5">5 sao</option>
+        <option value="4">4 sao</option>
+        <option value="3">3 sao</option>
+        <option value="2">2 sao</option>
+        <option value="1">1 sao</option>
+      </select>
+    </div>
+
+    <div class="review-filter-field">
+      <label for="reviewSort">Sắp xếp theo</label>
+
+      <select id="reviewSort">
+        <option value="newest">Mới nhất</option>
+        <option value="oldest">Cũ nhất</option>
+        <option value="highest">Điểm cao nhất</option>
+        <option value="lowest">Điểm thấp nhất</option>
+      </select>
+    </div>
+
+    <label class="review-media-filter">
+      <input type="checkbox" id="reviewMediaFilter">
+      Có ảnh hoặc video
+    </label>
+
+  </div>
+
+  <p id="reviewFilterResult" role="status"></p>
+
+<% } %>
+
+      <% if (!reviews.length) { %>
+        <div class="empty-state">
+          <h3>Chưa có đánh giá đã xác minh</h3>
+          <p>
+            Đánh giá từ khách mua thật sẽ
+            xuất hiện ở đây.
+          </p>
+        </div>
+      <% } %>
+
+      <div id="reviewEntries">
+
+      <% reviews.forEach(r => { %>
+       <article
+  class="review"
+  data-rating="<%= r.rating %>"
+  data-created="<%= new Date(r.created_at).getTime() %>"
+  data-media="<%= Boolean(r.images.length || r.videoUrl) %>"
+>
+
+          <div class="review-head">
+            <div class="review-user">
+
+              <span class="avatar">
+                <%= r.reviewer.slice(0,1).toUpperCase() %>
+              </span>
+
+              <div>
+                <b><%= r.reviewer %></b>
+
+                <small style="display:block">
+                  <%= dateTime(r.created_at) %>
+                  · Đã mua hàng
+
+                  <% if (r.edited_at) { %>
+  · Đã chỉnh sửa
+  <%= dateTime(r.edited_at) %>
+<% } %>
+
+                </small>
+              </div>
+            </div>
+
+            <span class="stars">
+              <%= '★'.repeat(r.rating) %><%= '☆'.repeat(5-r.rating) %>
+            </span>
+          </div>
+
+          <p><%= r.comment %></p>
+
+          <% if (r.images.length || r.videoUrl) { %>
+            <div class="review-media">
+
+              <% r.images.forEach(src => { %>
+                <a
+                  href="<%= src %>"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Xem ảnh đánh giá"
+                >
+                  <img
+                    src="<%= src %>"
+                    alt="Ảnh khách hàng đánh giá sản phẩm"
+                    loading="lazy"
+                  >
+                </a>
+              <% }) %>
+
+              <% if (r.videoUrl) { %>
+                <video
+                  src="<%= r.videoUrl %>"
+                  controls
+                  playsinline
+                  preload="metadata"
+                  aria-label="Video đánh giá sản phẩm"
+                ></video>
+              <% } %>
+
+            </div>
+          <% } %>
+
+        </article>
+      <% }) %>
+
+      </div>
+
+<div
+  id="reviewNoMatch"
+  class="empty-state"
+  hidden
+>
+  <h3>Không có đánh giá phù hợp</h3>
+
+  <p>Hãy thử thay đổi bộ lọc đánh giá.</p>
+</div>
+
+    </div>
+  </div>
+</section>
+
+
+
+
+
+<script>
+(() => {
+  const form = document.getElementById(
+    'verifiedReviewForm'
+  );
+
+  if (!form) return;
+
+  const images = document.getElementById(
+    'reviewImages'
+  );
+
+  const video = document.getElementById(
+    'reviewVideo'
+  );
+
+  const preview = document.getElementById(
+    'reviewPreview'
+  );
+
+  const notice = document.getElementById(
+    'reviewNotice'
+  );
+
+  const button = form.querySelector(
+    '[type="submit"]'
+  );
+
+  let urls = [];
+
+  function showPreview() {
+    urls.forEach(URL.revokeObjectURL);
+
+    urls = [];
+    preview.replaceChildren();
+
+    const all = [
+      ...images.files,
+      ...video.files
+    ];
+
+    for (const file of all) {
+      const url = URL.createObjectURL(file);
+      urls.push(url);
+
+      const element = file.type.startsWith('image/')
+        ? document.createElement('img')
+        : document.createElement('video');
+
+      element.src = url;
+
+      if (element.tagName === 'VIDEO') {
+        element.controls = true;
+      }
+
+      preview.appendChild(element);
+
+      const info = document.createElement('small');
+
+info.textContent =
+  `${file.name} — ` +
+  `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+
+preview.appendChild(info);
+
+
+    }
+  }
+
+  images.addEventListener('change', showPreview);
+  video.addEventListener('change', showPreview);
+
+  window.addEventListener('pagehide', () => {
+    urls.forEach(URL.revokeObjectURL);
+  });
+
+
+
+
+
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+
+  const selectedImages = [...images.files];
+  const selectedVideo = video.files[0];
+
+
+ if (
+  selectedImages.length > 5 ||
+  selectedImages.some(
+    file => file.size > 5 * 1024 * 1024
+  ) ||
+  (
+    selectedVideo &&
+    selectedVideo.size > 30 * 1024 * 1024
+  )
+) {
+
+
+   notice.textContent =
+  "Tối đa 5 ảnh (5 MiB/ảnh) và " +
+  "1 video (30 MiB, 30 giây).";
+
+return;
+  }
+
+  button.disabled = true;
+
+  notice.textContent =
+    'Đang gửi đánh giá và tệp đính kèm...';
+
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      credentials: 'same-origin',
+
+      headers: {
+        'X-Review-CSRF': form.dataset.token
+      },
+
+      body: new FormData(form)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.message || 'Gửi thất bại.'
+      );
+    }
+
+    window.location.assign(
+      location.pathname + '?review=success#reviews'
+    );
+
+  } catch (error) {
+    notice.textContent = error.message;
+    button.disabled = false;
+  }
+});
+
+
+
+
+
+
+})();
+</script>
+
+
+<script>
+(() => {
+  const form = document.getElementById("editReviewForm");
+
+  if (!form) return;
+
+  const notice =
+    document.getElementById("editReviewNotice");
+
+  const button =
+    form.querySelector('button[type="submit"]');
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    button.disabled = true;
+    notice.textContent = "Đang lưu thay đổi...";
+
+    try {
+      const response = await fetch(form.action, {
+        method: "PATCH",
+
+        credentials: "same-origin",
+
+        headers: {
+          "Content-Type": "application/json",
+          "X-Review-CSRF": form.dataset.token
+        },
+
+        body: JSON.stringify({
+          rating: Number(form.elements.rating.value),
+          comment: form.elements.comment.value
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Không thể cập nhật đánh giá."
+        );
+      }
+
+      notice.textContent = data.message;
+
+      window.location.assign(
+        location.pathname + "#reviews"
+      );
+
+      window.location.reload();
+
+    } catch (error) {
+      notice.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+
+
+<% if(related.length){ %><section class="related"><div class="section-head"><div class="section-head-copy"><span class="kicker">Có thể bạn thích</span><h2 class="section-title">Cùng danh mục</h2></div></div><div class="grid"><% related.forEach(p=>{ %><%- include('partials/product-card',{p}) %><% }) %></div></section><% } %>
+
+
+
+<div
+  id="productRoomData"
+  data-room="product:<%= product.slug %>"
+  hidden
+></div>
+
+<script>
+  window.productRoom =
+    document.getElementById('productRoomData').dataset.room;
+</script>
+
+<script src="/js/review-ui.js" defer></script>
+
+<%- include('partials/footer') %>

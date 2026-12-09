@@ -1,0 +1,420 @@
+
+<%- include('../partials/header', {
+  title: 'Quản lý mã giảm giá - ComputerHub'
+}) %>
+
+<div class="admin-head">
+  <div>
+    <span class="kicker">COMPUTERHUB ADMIN</span>
+    <h1 class="page-title">Quản lý mã giảm giá</h1>
+    <p>Tạo, sửa, hẹn giờ, giới hạn lượt và quản lý mã.</p>
+  </div>
+</div>
+
+<div
+  id="discountAdmin"
+  data-token="<%= discountAdminToken %>"
+  class="manage-grid"
+>
+  <section class="panel">
+    <h2>Danh sách mã</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã</th>
+            <th>Loại</th>
+            <th>Mức giảm</th>
+            <th>Lượt dùng</th>
+            <th>Lịch chạy</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% discounts.forEach(d => { %>
+            <tr>
+              <td><strong><%= d.code %></strong></td>
+
+              <td>
+                <%= d.kind === 'special'
+                    ? 'Đặc biệt'
+                    : 'Thông thường' %>
+              </td>
+
+              <td>
+                <%= d.discountType === 'percentage'
+                    ? d.value + '%'
+                    : Number(d.value).toLocaleString('vi-VN') + 'đ' %>
+              </td>
+
+              <td><%= d.usedCount %>/<%= d.usageLimit %></td>
+
+              <td>
+                <small>
+                  <%= d.startsAt
+                      ? new Date(d.startsAt).toLocaleString(
+                          'vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }
+                        )
+                      : 'Ngay' %>
+                  —
+                  <%= d.endsAt
+                      ? new Date(d.endsAt).toLocaleString(
+                          'vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }
+                        )
+                      : 'Không hạn' %>
+                </small>
+              </td>
+
+              <td><%= d.isActive ? 'Bật' : 'Tắt' %></td>
+
+              <td style="min-width:230px">
+                <button type="button" data-edit="<%= d.code %>">
+                  Sửa
+                </button>
+
+                <button
+                  type="button"
+                  data-status="<%= d.code %>"
+                  data-active="<%= !!d.isActive %>"
+                >
+                  <%= d.isActive ? 'Tắt' : 'Bật' %>
+                </button>
+
+                <button type="button" data-orders="<%= d.code %>">
+                  Đơn đã dùng
+                </button>
+
+                <button type="button" data-delete="<%= d.code %>">
+                  Xóa
+                </button>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside>
+    <section class="panel">
+      <h2 id="formHeading">Tạo mã mới</h2>
+
+      <form id="discountForm">
+        <label>Mã giảm giá, 5–20 ký tự</label>
+        <div class="inline">
+          <input
+            name="code"
+            minlength="5"
+            maxlength="20"
+            pattern="[A-Za-z0-9]{5,20}"
+            required
+          >
+          <button type="button" id="generateCode">
+            Tạo ngẫu nhiên
+          </button>
+        </div>
+
+        <label>Phân loại mã</label>
+        <select name="kind">
+          <option value="normal">Thông thường</option>
+          <option value="special">Đặc biệt</option>
+        </select>
+
+        <label>Kiểu giảm giá</label>
+        <select name="discountType">
+          <option value="percentage">Phần trăm (%)</option>
+          <option value="fixed">Số tiền cố định (đ)</option>
+        </select>
+
+        <label>Mức giảm</label>
+        <input
+          type="number"
+          name="value"
+          min="0.01"
+          step="0.01"
+          required
+        >
+
+        <label>Giới hạn tổng lượt dùng</label>
+        <input
+          type="number"
+          name="usageLimit"
+          min="1"
+          max="1000000"
+          step="1"
+          value="10"
+          required
+        >
+
+        <label>Đơn tối thiểu (đ)</label>
+        <input
+          type="number"
+          name="minOrderAmount"
+          min="0"
+          step="1"
+          value="0"
+          required
+        >
+
+        <label>Giảm tối đa (đ; 0 = không đặt trần)</label>
+        <input
+          type="number"
+          name="maxDiscountAmount"
+          min="0"
+          step="1"
+          value="0"
+          required
+        >
+
+        <label>Ngày giờ bắt đầu</label>
+        <input type="datetime-local" name="startsAt">
+
+        <label>Ngày giờ kết thúc</label>
+        <input type="datetime-local" name="endsAt">
+
+        <p class="small muted">
+          Để trống ngày bắt đầu nghĩa là có hiệu lực ngay.
+          Để trống ngày kết thúc nghĩa là không đặt hạn.
+        </p>
+
+        <button class="btn" type="submit">Lưu mã</button>
+
+        <button class="btn secondary" type="button" id="newCode">
+          Mã mới
+        </button>
+      </form>
+
+      <p id="discountNotice" role="status" aria-live="polite"></p>
+    </section>
+  </aside>
+</div>
+
+<pre
+  id="discountOrders"
+  class="panel"
+  style="white-space:pre-wrap;overflow:auto"
+  hidden
+></pre>
+
+<script>
+(() => {
+  const root = document.getElementById('discountAdmin');
+  const form = document.getElementById('discountForm');
+  const notice = document.getElementById('discountNotice');
+
+  const field = name => form.elements.namedItem(name);
+  const url = code =>
+    `/admin/discounts/api/${encodeURIComponent(code)}`;
+
+  let editing = null;
+
+  function show(message) {
+    notice.textContent = message;
+  }
+
+  // Gọi backend và gửi token bảo vệ khi ghi dữ liệu
+  async function call(path, method = 'GET', payload) {
+    const options = {
+      method,
+      credentials: 'same-origin'
+    };
+
+    if (payload !== undefined) {
+      options.headers = {
+        'Content-Type': 'application/json',
+        'X-Discount-CSRF': root.dataset.token
+      };
+
+      options.body = JSON.stringify(payload);
+    } else if (method !== 'GET') {
+      options.headers = {
+        'X-Discount-CSRF': root.dataset.token
+      };
+    }
+
+    const response = await fetch(path, options);
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || 'Thao tác thất bại.');
+    }
+
+    return data;
+  }
+
+  function localDate(iso) {
+    if (!iso) return '';
+
+    const d = new Date(iso);
+    const local = new Date(
+      d.getTime() - d.getTimezoneOffset() * 60000
+    );
+
+    return local.toISOString().slice(0, 16);
+  }
+
+  function resetForm() {
+    editing = null;
+    form.reset();
+    field('code').readOnly = false;
+    document.getElementById('formHeading').textContent =
+      'Tạo mã mới';
+    show('');
+  }
+
+  // Tạo hoặc sửa mã
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const data = Object.fromEntries(
+      new FormData(form).entries()
+    );
+
+    data.code = String(data.code || '').toUpperCase();
+
+    // Giờ trên máy Admin -> UTC lưu trong MongoDB
+    for (const key of ['startsAt', 'endsAt']) {
+      data[key] = data[key]
+        ? new Date(data[key]).toISOString()
+        : '';
+    }
+
+    try {
+      await call(
+        editing ? url(editing) : '/admin/discounts/api',
+        editing ? 'PUT' : 'POST',
+        data
+      );
+
+      location.reload();
+    } catch (error) {
+      show(error.message);
+    }
+  });
+
+  document.getElementById('newCode')
+    .addEventListener('click', resetForm);
+
+  // Sinh mã bằng bộ tạo số ngẫu nhiên của trình duyệt
+  document.getElementById('generateCode')
+    .addEventListener('click', () => {
+      if (editing) return;
+
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const numbers = new Uint32Array(10);
+
+      crypto.getRandomValues(numbers);
+
+      field('code').value = Array.from(
+        numbers,
+        n => chars[n % chars.length]
+      ).join('');
+    });
+
+  // Sửa mã hiện có
+  document.querySelectorAll('[data-edit]').forEach(button => {
+    button.addEventListener('click', async () => {
+      try {
+        const data = (
+          await call(url(button.dataset.edit))
+        ).discount;
+
+        editing = data.code;
+
+        for (const key of [
+          'code',
+          'kind',
+          'discountType',
+          'value',
+          'usageLimit',
+          'minOrderAmount',
+          'maxDiscountAmount'
+        ]) {
+          field(key).value = data[key] ??
+            (key === 'kind' ? 'normal' : 0);
+        }
+
+        field('startsAt').value = localDate(data.startsAt);
+        field('endsAt').value = localDate(data.endsAt);
+
+        field('code').readOnly = true;
+
+        document.getElementById('formHeading').textContent =
+          `Sửa mã ${data.code}`;
+
+        form.scrollIntoView({ behavior: 'smooth' });
+
+      } catch (error) {
+        show(error.message);
+      }
+    });
+  });
+
+  // Bật/tắt
+  document.querySelectorAll('[data-status]').forEach(button => {
+    button.addEventListener('click', async () => {
+      try {
+        await call(
+          url(button.dataset.status) + '/status',
+          'PATCH',
+          { isActive: button.dataset.active !== 'true' }
+        );
+
+        location.reload();
+      } catch (error) {
+        show(error.message);
+      }
+    });
+  });
+
+  // Xóa mềm
+  document.querySelectorAll('[data-delete]').forEach(button => {
+    button.addEventListener('click', async () => {
+      if (!confirm(
+        `Ẩn mã ${button.dataset.delete}? Lịch sử đơn vẫn giữ.`
+      )) return;
+
+      try {
+        await call(url(button.dataset.delete), 'DELETE');
+        location.reload();
+      } catch (error) {
+        show(error.message);
+      }
+    });
+  });
+
+  // Xem các đơn đã áp mã
+  document.querySelectorAll('[data-orders]').forEach(button => {
+    button.addEventListener('click', async () => {
+      try {
+        const data = await call(
+          url(button.dataset.orders) + '/orders'
+        );
+
+        const output = document.getElementById(
+          'discountOrders'
+        );
+
+        output.hidden = false;
+
+        output.textContent =
+          `Đơn đã dùng ${button.dataset.orders}:\n` +
+          data.orders.map(order =>
+            `${order._id} | ${order.status} | ` +
+            `Giảm ${Number(order.discountAmount).toLocaleString('vi-VN')}đ`
+          ).join('\n');
+
+        output.scrollIntoView({ behavior: 'smooth' });
+
+      } catch (error) {
+        show(error.message);
+      }
+    });
+  });
+})();
+</script>
+
+<%- include('../partials/footer') %>

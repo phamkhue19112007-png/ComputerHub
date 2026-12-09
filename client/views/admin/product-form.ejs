@@ -1,0 +1,84 @@
+<%- include('../partials/header', {
+  title: 'Thêm sản phẩm'
+}) %>
+
+
+<main style="padding:40px">
+  <h1>Thêm sản phẩm mới</h1>
+
+  <form id="createProductForm">
+    <label>Tên sản phẩm</label>
+    <input name="name" required>
+
+    <label>Giá bán</label>
+    <input type="number" name="price" min="0" required>
+
+    <label>Số lượng</label>
+    <input type="number" name="stock" min="0" required>
+
+    <label>Thương hiệu</label>
+    <input name="brand">
+
+    <label>Danh mục</label>
+    <select name="category">
+      <option value="">Chọn danh mục</option>
+      <% categories.forEach(c => { %>
+        <option value="<%= c._id %>">
+          <%= c.name %>
+        </option>
+      <% }) %>
+    </select>
+
+    <label>Mô tả</label>
+    <textarea name="description"></textarea>
+
+    <label>Đường dẫn ảnh</label>
+    <input name="images"
+           placeholder="/images/products/ten-anh.jpg">
+
+    <button type="submit">Lưu sản phẩm</button>
+  </form>
+
+  <p id="result" role="status"></p>
+</main>
+
+
+<script>
+document.getElementById('createProductForm')
+  .addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+
+    const result = document.getElementById('result');
+    const product = Object.fromEntries(
+      new FormData(form).entries()
+    );
+
+    try {
+      const response = await fetch('/api/products', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(product)
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        result.textContent = 'Thêm sản phẩm thành công!';
+        //khi chạy awat giá trị này có thể bị null là giá trị e.current
+        form.reset();
+      } else {
+        result.textContent =
+          data.message || 'Không thể thêm sản phẩm';
+      }
+    } catch (error) {
+      result.textContent = 'Không kết nối được máy chủ.';
+    }
+  });
+</script>
+
+
+
+<%- include('../partials/footer') %>

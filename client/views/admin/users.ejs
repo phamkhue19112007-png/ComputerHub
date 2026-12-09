@@ -1,0 +1,124 @@
+<%- include('../partials/header', {
+  title: 'Quản lý khách hàng - ComputerHub'
+}) %>
+
+<%- include('_nav') %>
+
+<div class="admin-head">
+  <div>
+    <span class="kicker">Quản trị tài khoản</span>
+
+    <h1 class="page-title">
+      Quản lý khách hàng
+    </h1>
+
+    <p>
+      Theo dõi và quản lý các tài khoản
+      khách hàng của ComputerHub.
+    </p>
+  </div>
+
+  <span class="badge">
+    <%= users.length %> khách hàng
+  </span>
+</div>
+
+<section class="panel admin-customer-panel">
+
+  <% if (users.length) { %>
+
+    <div class="table-wrap">
+      <table class="admin-customer-table">
+
+        <thead>
+          <tr>
+            <th>Khách hàng</th>
+            <th>Email</th>
+           <th>Bảo mật tài khoản</th>
+            <th>Ngày tham gia</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% users.forEach(u => { %>
+
+            <tr>
+              <td>
+                <div class="customer-identity">
+                  <span class="customer-avatar">
+                    <%= (u.fullName || '?')
+                      .slice(0, 1)
+                      .toUpperCase() %>
+                  </span>
+
+                  <b><%= u.fullName %></b>
+                </div>
+              </td>
+
+              <td><%= u.email %></td>
+
+              <td>
+                <span class="small muted">
+                  <%= u.hasPassword
+                    ? 'Được bảo vệ'
+                    : 'Chưa thiết lập' %>
+                </span>
+              </td>
+
+              <td>
+                <%= dateTime(u.createdAt) %>
+              </td>
+
+              <td>
+                <%= u.isActive
+                  ? 'Hoạt động'
+                  : 'Không hoạt động' %>
+              </td>
+
+              <td>
+                <form
+                  method="post"
+                  action="/admin/users/<%= u._id %>/delete"
+                  onsubmit="return confirm(
+                    'Bạn có chắc muốn xóa tài khoản này?'
+                  )"
+                  admin-delete-customer
+                >
+                  <input
+                    type="hidden"
+                    name="_account_token"
+                    value="<%= accountToken %>"
+                  >
+
+                  <button
+                    type="submit"
+                    class="account-danger-btn"
+                  >
+                    Xóa tài khoản
+                  </button>
+                </form>
+              </td>
+            </tr>
+
+          <% }) %>
+        </tbody>
+
+      </table>
+    </div>
+
+  <% } else { %>
+
+    <div class="empty-state">
+      <h3>Chưa có khách hàng</h3>
+      <p>
+        Tài khoản đăng ký sẽ xuất hiện tại đây.
+      </p>
+    </div>
+
+  <% } %>
+
+</section>
+
+<%- include('../partials/footer') %>

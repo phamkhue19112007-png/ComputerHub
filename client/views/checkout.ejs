@@ -1,0 +1,223 @@
+<%- include('partials/header',{title:'Thanh toán - ComputerHub'}) %>
+
+
+<div class="section-head"><div class="section-head-copy">
+  
+
+  <span class="kicker">Thanh toán</span><
+  
+  h1 class="page-title">Hoàn tất đơn hàng</h1>
+  
+  <p>Ba bước ngắn gọn: giao hàng, ưu đãi và phương thức thanh toán.</p>
+</div>
+</div>
+
+
+<div class="checkout-shell">
+  <div class="checkout-main">
+    <div class="checkout-stepper"><div class="step-dot active" data-step="1"><i>1</i> Giao hàng</div><div class="step-dot" data-step="2"><i>2</i> Ưu đãi</div><div class="step-dot" data-step="3"><i>3</i> Thanh toán</div></div>
+    <form id="checkoutForm">
+      <section class="panel checkout-step active" data-step="1">
+     
+       <h2>Thông tin giao hàng</h2>
+
+<p class="panel-subtitle">
+  Vui lòng đăng nhập để đặt hàng,
+  lưu địa chỉ giao hàng và tích lũy điểm thành viên.
+</p>
+
+        <% if(addresses.length){ %><div class="saved-addresses" style="margin-bottom:14px">
+          <label>Địa chỉ đã lưu</label>     
+        
+          <% addresses.forEach(a=>{ %>
+            
+<button
+  type="button"
+  class="saved-address-btn"
+  data-default="<%= a.is_default %>"
+  data-name="<%= a.recipient_name %>"
+  data-phone="<%= a.phone %>"
+  data-address="<%= a.address_line %>"
+  data-province="<%= a.province || '' %>"
+>
+
+          <b><%= a.label %> <%= a.is_default?'• Mặc định':'' %>
+          </b><br>
+          <span class="small muted">
+            <%= a.recipient_name %> — <%= a.phone %> — <%= a.address_line %></span>
+          </button><% }) %></div><% } %>
+       
+        <div class="form-grid"><div><label>Họ và tên</label>
+          <input name="full_name" 
+          value="<%= defaultAddress?.recipient_name || user?.full_name || '' %>"
+           placeholder="Nguyễn Văn A" required></div>
+           <div><label>Email</label>
+            <input type="email" name="email" 
+            value="<%= user?.email||'' %>" 
+            placeholder="ban@example.com" required></div>
+            <div><label>Số điện thoại</label><input name="phone" value="<%= defaultAddress?.phone || '' %>" placeholder="09xxxxxxxx" required></div><div class="full"><label>Địa chỉ giao hàng</label><textarea name="address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" required><%= defaultAddress?.address_line || '' %></textarea>
+        </div>     
+      </div>
+
+<div>
+  <label for="checkoutProvince">Tỉnh / thành phố</label>
+
+  <input
+    type="text"
+    id="checkoutProvince"
+    name="province"
+    value="<%= defaultAddress?.province || '' %>"
+    placeholder="Ví dụ: Khánh Hòa"
+    required
+  >
+</div>
+
+<div class="full">
+  <label>
+    <input
+      type="checkbox"
+      name="save_as_default"
+      value="on"
+    >
+    Lưu địa chỉ này làm mặc định cho lần sau
+  </label>
+</div>
+
+        <div class="checkout-nav"><span></span><button type="button" class="btn checkout-next" data-from="1">Tiếp tục →</button></div>
+      </section>
+      <section class="panel checkout-step" data-step="2">
+        <h2>Ưu đãi & điểm thành viên</h2><p class="panel-subtitle">Kiểm tra hiệu lực trước khi đặt hàng để thấy số tiền giảm ngay.</p>
+        <label>Mã giảm giá (5–20 ký tự)</label><div class="inline"><input id="discount" name="discount_code" maxlength="20" placeholder="SAVE5" style="text-transform:uppercase"><button type="button" class="btn secondary" onclick="checkDiscount()">Kiểm tra mã</button></div><div id="discountMsg" class="discount-message"></div>
+        
+        
+       
+<div class="loyalty-section" style="margin-top:16px">
+  <label for="loyaltyPointsInput">
+    Sử dụng điểm thành viên
+  </label>
+
+  <p id="availableLoyaltyPoints" class="small muted">
+    Đang tải điểm thành viên...
+  </p>
+
+  <input
+    id="loyaltyPointsInput"
+    type="number"
+    name="points_used"
+    min="0"
+    max="0"
+    step="1"
+    value="0"
+    disabled
+  >
+
+  <p id="loyaltyPointsLimit" class="small muted">
+    1 điểm = 1.000đ.
+    Tối đa giảm 20% tiền hàng sau mã giảm giá.
+  </p>
+</div>
+
+
+
+
+        <div class="checkout-nav"><button type="button" class="btn secondary checkout-prev" data-to="1">← Quay lại</button><button type="button" class="btn checkout-next" data-from="2">Tiếp tục →</button></div>
+      </section>
+      <section class="panel checkout-step" data-step="3">
+        <h2>Phương thức thanh toán</h2><p class="panel-subtitle">
+          Lựa chọn phương thức thanh toán phù hợp với đơn hàng của bạn.
+        </p>
+       
+       
+       
+        
+<label for="paymentMethod">Chọn phương thức</label>
+
+<select id="paymentMethod" name="payment_method" required>
+  <option value="COD">
+    Thanh toán khi nhận hàng (COD)
+  </option>
+
+  <option value="Bank Transfer">
+    Chuyển khoản ngân hàng bằng QR
+  </option>
+</select>
+
+<div
+  id="bankQrPanel"
+  class="payment-qr-panel"
+  hidden
+>
+  <h3>Thanh toán bằng mã QR</h3>
+
+  <p>
+    Quét mã bằng ứng dụng ngân hàng để thanh toán.
+  </p>
+
+  <div
+   class="payment-qr-content"
+    style="text-align:center; padding:24px; background:white; border-radius:14px;"
+  >
+    <p>Chưa tạo mã QR thanh toán.</p>
+
+    <p class="small muted">
+      Mã QR thật sẽ xuất hiện sau khi đơn hàng
+      được xác nhận và hệ thống tạo yêu cầu thanh toán.
+    </p>
+  </div>
+
+  <p class="small muted" style="margin-top:15px">
+    Số tiền chuyển khoản sẽ được lấy từ đơn hàng
+    đã lưu trong MongoDB, sau khi áp dụng các ưu đãi hợp lệ
+    và điểm thành viên.
+  </p>
+</div>
+
+
+
+
+        <div class="secure-note">🔒 Thông tin đơn hàng được kiểm tra lại ở server: tồn kho, giá biến thể, mã giảm giá và điểm thành viên.</div>
+        <div class="checkout-nav"><button type="button" class="btn secondary checkout-prev" data-to="2">← Quay lại</button><button class="btn" type="submit">Xác nhận đặt hàng</button></div>
+      </section>
+    </form>
+
+
+<% if (defaultAddress) { %>
+  <div
+    id="checkoutDefaultAddress"
+    hidden
+    data-name="<%= defaultAddress.recipient_name || '' %>"
+    data-phone="<%= defaultAddress.phone || '' %>"
+    data-address="<%= defaultAddress.address_line || '' %>"
+    data-province="<%= defaultAddress.province || '' %>"
+  ></div>
+<% } %>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('checkoutForm');
+  const saved = document.getElementById(
+    'checkoutDefaultAddress'
+  );
+
+  if (!form || !saved) return;
+
+  const fill = (name, value) => {
+    const input = form.elements.namedItem(name);
+
+    if (input && !input.value.trim()) {
+      input.value = value || '';
+    }
+  };
+
+  fill('full_name', saved.dataset.name);
+  fill('phone', saved.dataset.phone);
+  fill('address', saved.dataset.address);
+  fill('province', saved.dataset.province);
+});
+</script>
+
+
+  </div>
+  <aside class="panel checkout-summary"><h2>Tóm tắt đơn</h2><div id="checkoutSummary"></div></aside>
+</div>
+<%- include('partials/footer') %>

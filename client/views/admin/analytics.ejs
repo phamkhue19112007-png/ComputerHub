@@ -1,0 +1,218 @@
+<%- include('../partials/header',{title:'Advanced Dashboard - ComputerHub'}) %>
+<%- include('_nav') %>
+<div class="admin-head"><div><span class="kicker">Performance analytics</span><h1 class="page-title">Thống kê nâng cao</h1>
+    
+    <p>Thống kê các đơn đã thanh toán, chưa hoàn tiền theo ngày tạo đơn. Hỗ trợ lọc theo năm, quý, tháng, tuần và khoảng ngày.</p>
+
+</div></div>
+<section class="panel"><form class="inline-form"><div><label>Chu kỳ</label><select name="mode"><option value="year" <%= mode==='year'?'selected':'' %>>Theo năm</option><option value="quarter" <%= mode==='quarter'?'selected':'' %>>Theo quý</option><option value="month" <%= mode==='month'?'selected':'' %>>Theo tháng</option><option value="week" <%= mode==='week'?'selected':'' %>>Theo tuần</option></select></div><div><label>Từ ngày</label><input type="date" name="start" value="<%= start %>"></div><div><label>Đến ngày</label><input type="date" name="end" value="<%= end %>"></div><button class="btn">Áp dụng</button><a class="btn secondary" href="/admin/analytics">Đặt lại</a></form></section>
+<% const sums=rows.reduce((a,r)=>({orders:a.orders+Number(r.orders||0),revenue:a.revenue+Number(r.revenue||0),profit:a.profit+Number(r.profit||0),products:a.products+Number(r.products||0)}),{orders:0,revenue:0,profit:0,products:0}); %>
+<div class="analytics-kpis"><div class="mini-kpi">
+    
+    <small>Số đơn đã thanh toán</small>
+    
+    <b><%= sums.orders %></b></div><div class="mini-kpi"><small>Doanh thu</small><b><%= money(sums.revenue) %></b></div>
+
+<div class="mini-kpi">
+  <small>Lợi nhuận</small>
+  <b>Chưa có dữ liệu</b>
+</div>
+
+<div class="mini-kpi">
+    
+    <small>Số lượng đã đặt và thanh toán</small>
+    
+    <b><%= sums.products %></b></div></div>
+<section class="panel"><div class="section-head"><div><h2>So sánh theo thời gian</h2><p class="panel-subtitle">Doanh thu, lợi nhuận, số đơn, số sản phẩm và số loại sản phẩm bán ra.</p></div></div><div class="chart-box" style="height:420px">
+    
+   <canvas
+  id="analytics"
+  data-labels="<%= JSON.stringify(rows.map(r => r.label)) %>"
+  data-revenue="<%= JSON.stringify(rows.map(r => r.revenue)) %>"
+  data-orders="<%= JSON.stringify(rows.map(r => r.orders)) %>"
+  data-products="<%= JSON.stringify(rows.map(r => r.products)) %>"
+  data-types="<%= JSON.stringify(rows.map(r => r.types)) %>"
+></canvas>
+
+</div></section>
+<section class="panel"><h2>Dữ liệu chi tiết</h2><div class="table-wrap"><table><thead><tr><th>Giai đoạn</th><th>Đơn</th><th>Sản phẩm</th><th>Loại sản phẩm</th><th>Doanh thu</th><th>Lợi nhuận</th></tr></thead><tbody><% rows.forEach(r=>{ %><tr><td><b><%= r.label %></b></td><td><%= r.orders %></td><td><%= r.products %></td><td><%= r.types %></td><td><%= money(r.revenue) %></td>
+    
+   <td>Chưa xác định</td>
+
+</tr><% }) %></tbody></table></div></section>
+
+<script src="/vendor/chartjs/chart.umd.js"></script>
+
+<script>
+(function () {
+  const canvas = document.getElementById("analytics");
+
+  if (!canvas || !window.Chart) {
+    return;
+  }
+
+  const labels = JSON.parse(
+    canvas.dataset.labels || "[]"
+  );
+
+  const revenue = JSON.parse(
+    canvas.dataset.revenue || "[]"
+  );
+
+  const orders = JSON.parse(
+    canvas.dataset.orders || "[]"
+  );
+
+  const products = JSON.parse(
+    canvas.dataset.products || "[]"
+  );
+
+  const types = JSON.parse(
+    canvas.dataset.types || "[]"
+  );
+
+  let chart;
+
+  function build() {
+    if (chart) {
+      chart.destroy();
+    }
+
+    const styles = getComputedStyle(
+      document.documentElement
+    );
+
+    const color = (name, fallback) =>
+      styles.getPropertyValue(name).trim() ||
+      fallback;
+
+    chart = new Chart(canvas, {
+      type: "line",
+
+      data: {
+        labels,
+
+        datasets: [
+          {
+            label: "Tiền đã thu",
+            data: revenue,
+            borderColor: color(
+              "--primary",
+              "#4057ed"
+            ),
+            tension: 0.35,
+            borderWidth: 3,
+            yAxisID: "money"
+          },
+
+          {
+            label: "Đơn đã thanh toán",
+            data: orders,
+            borderColor: "#f59e0b",
+            tension: 0.35,
+            yAxisID: "count"
+          },
+
+          {
+            label: "Số lượng sản phẩm",
+            data: products,
+            borderColor: "#10b981",
+            tension: 0.35,
+            yAxisID: "count"
+          },
+
+          {
+            label: "Sản phẩm khác nhau",
+            data: types,
+            borderColor: "#8b5cf6",
+            tension: 0.35,
+            yAxisID: "count"
+          }
+        ]
+      },
+
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        animation: {
+          duration: window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches ? 0 : 450
+        },
+
+        interaction: {
+          mode: "index",
+          intersect: false
+        },
+
+        plugins: {
+          legend: {
+            position: "bottom",
+
+            labels: {
+              color: color("--muted", "#64748b"),
+              usePointStyle: true,
+              padding: 18
+            }
+          }
+        },
+
+        scales: {
+          x: {
+            ticks: {
+              color: color("--muted", "#64748b")
+            },
+            grid: {
+              display: false
+            }
+          },
+
+          money: {
+            type: "linear",
+            position: "left",
+            beginAtZero: true,
+
+            ticks: {
+              color: color("--muted", "#64748b"),
+
+              callback: value =>
+                Number(value).toLocaleString("vi-VN") +
+                "đ"
+            },
+
+            grid: {
+              color: color("--line", "#e2e8f0")
+            }
+          },
+
+          count: {
+            type: "linear",
+            position: "right",
+            beginAtZero: true,
+
+            ticks: {
+              precision: 0,
+              color: color("--muted", "#64748b")
+            },
+
+            grid: {
+              drawOnChartArea: false
+            }
+          }
+        }
+      }
+    });
+  }
+
+  build();
+
+  document.addEventListener(
+    "themechange",
+    build
+  );
+})();
+</script>
+
+
+<%- include('../partials/footer') %>

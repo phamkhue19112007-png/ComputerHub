@@ -1,0 +1,203 @@
+
+<%- include('../partials/header', {
+  title: 'Quản lý sản phẩm'
+}) %>
+
+<main style="max-width:1100px;margin:auto;padding:24px">
+
+  <h1>Quản lý sản phẩm ComputerHub</h1>
+
+  <p>
+    Thêm, chỉnh sửa và ẩn sản phẩm.
+    Sản phẩm đã có đơn hàng nên được ẩn thay vì xóa dữ liệu.
+  </p>
+
+  <p>
+    <a class="btn" href="/admin/products/new">
+      + Thêm sản phẩm
+    </a>
+
+    <a class="btn secondary" href="/admin/variants">
+      Quản lý SKU và biến thể
+    </a>
+  </p>
+
+  <p id="productManageNotice" role="status"></p>
+
+  <% if (products.length === 0) { %>
+    <p>Chưa có sản phẩm nào.</p>
+  <% } %>
+
+  <% products.forEach(p => { %>
+    <section class="panel" style="margin:18px 0;padding:20px">
+
+      <h2><%= p.name %></h2>
+
+      <p>
+        Trạng thái:
+        <b><%= p.isActive ? 'Đang bán' : 'Đã ẩn' %></b>
+      </p>
+
+      <form
+        class="editProductForm form-grid"
+        data-id="<%= p._id %>"
+      >
+        <label>Tên sản phẩm
+          <input name="name" value="<%= p.name %>" required>
+        </label>
+
+        <label>Thương hiệu
+          <input name="brand" value="<%= p.brand || '' %>">
+        </label>
+
+        <label>Danh mục
+          <select name="category">
+            <option value="">Chưa phân loại</option>
+            <% categories.forEach(c => { %>
+              <option
+                value="<%= c._id %>"
+                <%= String(p.category?._id || p.category || '') ===
+                    String(c._id) ? 'selected' : '' %>
+              >
+                <%= c.name %>
+              </option>
+            <% }) %>
+          </select>
+        </label>
+
+        <label>Giá sản phẩm gốc
+          <input
+            type="number"
+            name="price"
+            min="0"
+            step="1"
+            value="<%= p.price %>"
+            required
+          >
+        </label>
+
+        <label>Tồn kho sản phẩm gốc
+          <input
+            type="number"
+            name="stock"
+            min="0"
+            step="1"
+            value="<%= p.stock %>"
+            required
+          >
+        </label>
+
+        <label>Đường dẫn ảnh (cách nhau bằng dấu phẩy)
+          <textarea name="images"><%= (p.images || []).join(', ') %></textarea>
+        </label>
+
+        <label>Mô tả
+          <textarea name="description"><%= p.description || '' %></textarea>
+        </label>
+
+        <button class="btn" type="submit">
+          Lưu thay đổi
+        </button>
+      </form>
+
+      <p style="margin-top:12px">
+        <button
+          class="toggleProduct btn secondary"
+          type="button"
+          data-id="<%= p._id %>"
+          data-active="<%= p.isActive ? 'true' : 'false' %>"
+        >
+          <%= p.isActive ? 'Ẩn sản phẩm' : 'Bật bán lại' %>
+        </button>
+      </p>
+
+    </section>
+  <% }) %>
+</main>
+
+<script>
+(() => {
+  const notice = document.getElementById(
+    'productManageNotice'
+  );
+
+  async function updateProduct(id, data) {
+    const response = await fetch(
+      '/api/products/' + encodeURIComponent(id),
+      {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || 'Không cập nhật được sản phẩm.'
+      );
+    }
+
+    return result;
+  }
+
+  document.querySelectorAll('.editProductForm')
+    .forEach(form => {
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+
+        const button = form.querySelector(
+          'button[type="submit"]'
+        );
+
+        button.disabled = true;
+
+        try {
+          const data = Object.fromEntries(
+            new FormData(form).entries()
+          );
+
+          await updateProduct(form.dataset.id, data);
+          location.reload();
+        } catch (error) {
+          notice.textContent = error.message;
+          notice.scrollIntoView();
+          button.disabled = false;
+        }
+      });
+    });
+
+  document.querySelectorAll('.toggleProduct')
+    .forEach(button => {
+      button.addEventListener('click', async () => {
+        const currentlyActive =
+          button.dataset.active === 'true';
+
+        if (
+          currentlyActive &&
+          !confirm('Ẩn sản phẩm này khỏi cửa hàng?')
+        ) return;
+
+        button.disabled = true;
+
+        try {
+          await updateProduct(button.dataset.id, {
+            isActive: !currentlyActive
+          });
+
+          location.reload();
+        } catch (error) {
+          notice.textContent = error.message;
+          notice.scrollIntoView();
+          button.disabled = false;
+        }
+      });
+    });
+})();
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,102 @@
+<%- include('partials/header', {
+  title: 'Theo dõi đơn hàng - ComputerHub'
+}) %>
+
+<section
+  class="panel shipping-tracker"
+  id="shippingTracker"
+  data-order-id="<%= orderId %>"
+  data-status="<%= orderStatus %>"
+>
+
+  <span class="kicker">
+    COMPUTERHUB EXPRESS
+  </span>
+
+  <h1 class="section-title">
+    Theo dõi đơn hàng
+  </h1>
+
+  <p class="muted">
+    Mã đơn: <%= orderId %>
+  </p>
+
+  <p class="muted">
+    Ngày đặt:
+    <%= new Date(createdAt).toLocaleString('vi-VN') %>
+  </p>
+
+  <h2 id="shippingTitle"></h2>
+
+  <div
+    class="shipping-visual"
+    id="shippingVisual"
+    data-step="0"
+  >
+
+    <div class="shipping-road">
+
+      <div class="shipping-progress"></div>
+
+      <div
+        class="shipping-truck"
+        aria-hidden="true"
+      >
+        🚚
+      </div>
+
+    </div>
+
+    <div class="shipping-stages">
+
+      <div class="shipping-stage">
+        <span>1</span>
+        <b>Đặt hàng</b>
+      </div>
+
+      <div class="shipping-stage">
+        <span>2</span>
+        <b>Xác nhận</b>
+      </div>
+
+      <div class="shipping-stage">
+        <span>3</span>
+        <b>Đang giao</b>
+      </div>
+
+      <div class="shipping-stage">
+        <span>4</span>
+        <b>Đã nhận</b>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div
+    class="shipping-notice"
+    id="shippingNotice"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <p
+    class="small muted"
+    id="shippingConnection"
+    role="status"
+  ></p>
+
+  <p class="small muted">
+    Tiến trình được cập nhật theo trạng thái đơn hàng,
+    không phải vị trí GPS thực tế của nhân viên giao hàng.
+  </p>
+
+  <a class="btn secondary" href="/profile">
+    Quay lại tài khoản
+  </a>
+
+</section>
+
+<script defer src="/js/shipping-tracker.js"></script>
+
+<%- include('partials/footer') %>

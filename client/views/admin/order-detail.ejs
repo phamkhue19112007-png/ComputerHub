@@ -1,0 +1,171 @@
+
+<%- include('../partials/header', {
+  title: 'Chi tiết đơn hàng - ComputerHub'
+}) %>
+
+
+
+<% const addr = order.shippingAddress || {}; %>
+
+<div class="admin-head">
+  <div>
+    <span class="kicker">ComputerHub Admin</span>
+    <h1 class="page-title">Chi tiết đơn hàng</h1>
+    <p>Mã đơn: <strong><%= order._id %></strong></p>
+  </div>
+
+  <a class="btn secondary" href="/api/orders/manage">
+    Quay lại danh sách
+  </a>
+</div>
+
+<div class="dashboard-grid">
+
+  <section class="panel">
+    <h2>Khách hàng & giao nhận</h2>
+
+    <p>
+      <strong>Người mua:</strong>
+      <%= order.user?.fullName || 'Khách hàng' %>
+    </p>
+
+    <p>
+      <strong>Email:</strong>
+      <%= order.customerEmail || order.user?.email || 'Chưa có' %>
+    </p>
+
+    <p>
+      <strong>Người nhận:</strong>
+      <%= addr.recipientName || 'Chưa có' %>
+    </p>
+
+    <p>
+      <strong>Số điện thoại:</strong>
+      <%= addr.phone || 'Chưa có' %>
+    </p>
+
+    <p>
+      <strong>Địa chỉ:</strong>
+      <%= [
+        addr.addressLine,
+        addr.ward,
+        addr.district,
+        addr.province
+      ].filter(Boolean).join(', ') || 'Chưa có' %>
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>Trạng thái đơn hàng</h2>
+
+    <p><strong>Trạng thái:</strong> <%= order.status %></p>
+
+    <p>
+      <strong>Phương thức:</strong>
+      <%= order.paymentMethod %>
+    </p>
+
+    <p>
+      <strong>Thanh toán:</strong>
+      <%= order.paymentStatus %>
+    </p>
+
+    <p>
+      <strong>Ngày đặt:</strong>
+      <%= dateTime(order.createdAt) %>
+    </p>
+
+    <p>
+      <strong>Cập nhật gần nhất:</strong>
+      <%= dateTime(order.updatedAt) %>
+    </p>
+
+    <% if (order.payosReference) { %>
+      <p>
+        <strong>Mã giao dịch:</strong>
+        <%= order.payosReference %>
+      </p>
+    <% } %>
+  </section>
+
+</div>
+
+<section class="panel">
+  <h2>Sản phẩm trong đơn hàng</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Sản phẩm</th>
+          <th>Biến thể</th>
+          <th>Số lượng</th>
+          <th>Đơn giá</th>
+          <th>Thành tiền</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% (order.items || []).forEach(item => { %>
+          <tr>
+            <td><%= item.name %></td>
+
+            <td>
+              <%= item.variantName || 'Mặc định' %>
+            </td>
+
+            <td><%= item.quantity %></td>
+
+            <td><%= money(item.price) %></td>
+
+            <td>
+              <%= money(item.price * item.quantity) %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Chi tiết thanh toán</h2>
+
+  <div class="summary-line">
+    <span>Tạm tính</span>
+    <b><%= money(order.subtotal) %></b>
+  </div>
+
+  <div class="summary-line">
+    <span>Thuế</span>
+    <b><%= money(order.taxAmount) %></b>
+  </div>
+
+  <div class="summary-line">
+    <span>Phí vận chuyển</span>
+    <b><%= money(order.shippingFee) %></b>
+  </div>
+
+  <div class="summary-line">
+    <span>Mã giảm giá:
+      <%= order.discountCode || 'Không áp dụng' %>
+    </span>
+
+    <b>−<%= money(order.discountAmount) %></b>
+  </div>
+
+  <div class="summary-line">
+    <span>
+      Điểm đã sử dụng: <%= order.pointsUsed || 0 %>
+    </span>
+
+    <b>−<%= money(order.pointsDiscount) %></b>
+  </div>
+
+  <div class="summary-line total">
+    <span>Tổng thanh toán</span>
+    <b><%= money(order.totalAmount) %></b>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
