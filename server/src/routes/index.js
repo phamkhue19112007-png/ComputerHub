@@ -623,24 +623,39 @@ router.post(
   }),
 );
 
+
 router.get(
   "/admin/products",
   requireAdmin,
   asyncPage(async (req, res) => {
-    const products = await Product.find()
+    const status = req.query.status || "active";
+
+    let filter = { isActive: true };
+
+    if (status === "hidden") {
+      filter = { isActive: false };
+    } else if (status === "all") {
+      filter = {};
+    }
+
+    const products = await Product.find(filter)
       .populate("category", "name")
       .sort({ createdAt: -1 })
       .lean();
 
-    const categories = await Category.find().sort({ name: 1 }).lean();
+    const categories = await Category.find()
+      .sort({ name: 1 })
+      .lean();
 
     res.render("admin/product-manager", {
       title: "Quản lý sản phẩm - ComputerHub",
       products,
       categories,
+      status,
     });
   }),
 );
+
 
 // Trang thêm sản phẩm - chỉ Admin
 router.get("/admin/products/new", requireAdmin, async (req, res, next) => {

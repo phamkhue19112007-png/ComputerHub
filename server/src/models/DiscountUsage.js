@@ -6,11 +6,13 @@ const discountUsageSchema = new mongoose.Schema(
             type: String,
             required: true
             },   
-             discountCodeId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Discount",
-        default: null
-                        },
+
+           discountCodeId: {
+    type: String,
+    ref: "DiscountCode",
+    default: null
+},
+
         orderId:{type: String, required: true, index: true, unique: true},
         userId:{type: String, required: true, index: true,  unique: true},
         discountAmount:{ type: Number, required: true, index: true},    

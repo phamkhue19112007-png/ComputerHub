@@ -60,7 +60,12 @@ router.post('/login', async (req, res) => {
 
     const user = await User.findOne({ email });
 
-    if (!user || user.isActive === false || user.isBanned === true) {
+   if (
+  !user ||
+  user.isActive === false ||
+  user.isBanned === true ||
+  user.deletedAt
+) {
       return authView(res, 'login', { email }, 'Email hoặc mật khẩu không chính xác.', 401);
     }
 

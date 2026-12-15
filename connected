@@ -1,0 +1,58 @@
+[35mserver/src/routes/addressEditRoutes.js[m[36m:[m[32m48[m[36m:[m      [1;31misActive[m: true
+[35mserver/src/routes/authRoutes.js[m[36m:[m[32m63[m[36m:[m    if (!user || user.[1;31misActive[m === false || user.isBanned === true) {
+[35mserver/src/routes/authRoutes.js[m[36m:[m[32m149[m[36m:[m    if (User.schema.path('[1;31misActive[m')) createData.[1;31misActive[m = true;
+[35mserver/src/routes/cartRoutes.js[m[36m:[m[32m41[m[36m:[m      [1;31misActive[m: true
+[35mserver/src/routes/cartRoutes.js[m[36m:[m[32m63[m[36m:[m        [1;31misActive[m: true
+[35mserver/src/routes/cartRoutes.js[m[36m:[m[32m191[m[36m:[m      [1;31misActive[m: true
+[35mserver/src/routes/cartRoutes.js[m[36m:[m[32m208[m[36m:[m        [1;31misActive[m: true
+[35mserver/src/routes/cartRoutes.js[m[36m:[m[32m342[m[36m:[m              [1;31misActive[m: true
+[35mserver/src/routes/cartRoutes.js[m[36m:[m[32m357[m[36m:[m  product.[1;31misActive[m &&
+[35mserver/src/routes/checkoutRoutes.js[m[36m:[m[32m63[m[36m:[m        [1;31misActive[m: true,
+[35mserver/src/routes/checkoutRoutes.js[m[36m:[m[32m69[m[36m:[m        [1;31misActive[m: true,
+[35mserver/src/routes/checkoutRoutes.js[m[36m:[m[32m183[m[36m:[m    [1;31misActive[m: true
+[35mserver/src/routes/checkoutRoutes.js[m[36m:[m[32m205[m[36m:[m      [1;31misActive[m: true
+[35mserver/src/routes/checkoutRoutes.js[m[36m:[m[32m478[m[36m:[m  [1;31misActive[m: true,
+[35mserver/src/routes/checkoutRoutes.js[m[36m:[m[32m557[m[36m:[m    [1;31misActive[m: true
+[35mserver/src/routes/checkoutRoutes.js[m[36m:[m[32m574[m[36m:[m      [1;31misActive[m: true
+[35mserver/src/routes/discountAdminRoutes.js[m[36m:[m[32m26[m[36m:[m  [1;31misActive[m: true,
+[35mserver/src/routes/discountAdminRoutes.js[m[36m:[m[32m291[m[36m:[m      [1;31misActive[m: true,
+[35mserver/src/routes/discountAdminRoutes.js[m[36m:[m[32m359[m[36m:[m      if (typeof req.body?.[1;31misActive[m !== 'boolean') {
+[35mserver/src/routes/discountAdminRoutes.js[m[36m:[m[32m373[m[36m:[m            [1;31misActive[m: req.body.[1;31misActive[m
+[35mserver/src/routes/discountAdminRoutes.js[m[36m:[m[32m406[m[36m:[m            [1;31misActive[m: false,
+[35mserver/src/routes/index.js[m[36m:[m[32m59[m[36m:[m    [1;31misActive[m: true,
+[35mserver/src/routes/index.js[m[36m:[m[32m117[m[36m:[m      [1;31misActive[m: true
+[35mserver/src/routes/index.js[m[36m:[m[32m147[m[36m:[m          [1;31misActive[m: true,
+[35mserver/src/routes/index.js[m[36m:[m[32m227[m[36m:[m      [1;31misActive[m: true
+[35mserver/src/routes/index.js[m[36m:[m[32m264[m[36m:[m        [1;31misActive[m: true,
+[35mserver/src/routes/index.js[m[36m:[m[32m372[m[36m:[m        [1;31misActive[m: true
+[35mserver/src/routes/index.js[m[36m:[m[32m405[m[36m:[m        [1;31misActive[m: true
+[35mserver/src/routes/index.js[m[36m:[m[32m438[m[36m:[m      [1;31misActive[m: true
+[35mserver/src/routes/index.js[m[36m:[m[32m479[m[36m:[m        [1;31misActive[m: true,
+[35mserver/src/routes/index.js[m[36m:[m[32m484[m[36m:[m          [1;31misActive[m: false,
+[35mserver/src/routes/index.js[m[36m:[m[32m661[m[36m:[m    const products = await Product.find({ [1;31misActive[m: true })
+[35mserver/src/routes/index.js[m[36m:[m[32m762[m[36m:[m    const filter = { [1;31misActive[m: true };
+[35mserver/src/routes/index.js[m[36m:[m[32m833[m[36m:[m      Product.distinct("brand", { [1;31misActive[m: true }),
+[35mserver/src/routes/index.js[m[36m:[m[32m901[m[36m:[m      [1;31misActive[m: true,
+[35mserver/src/routes/index.js[m[36m:[m[32m918[m[36m:[m      [1;31misActive[m: true,
+[35mserver/src/routes/index.js[m[36m:[m[32m1057[m[36m:[m          [1;31misActive[m: true,
+[35mserver/src/routes/index.js[m[36m:[m[32m1128[m[36m:[m    if (!account || !account.[1;31misActive[m) {
+[35mserver/src/routes/index.js[m[36m:[m[32m1154[m[36m:[m      [1;31misActive[m: true,
+[35mserver/src/routes/index.js[m[36m:[m[32m1174[m[36m:[m        [1;31misActive[m: true,
+[35mserver/src/routes/index.js[m[36m:[m[32m1276[m[36m:[m          [1;31misActive[m: 1,
+[35mserver/src/routes/index.js[m[36m:[m[32m1337[m[36m:[m          [1;31misActive[m: false,
+[35mserver/src/routes/index.js[m[36m:[m[32m1364[m[36m:[m      [1;31misActive[m: true,
+[35mserver/src/routes/index.js[m[36m:[m[32m1477[m[36m:[m      [1;31misActive[m: true,
+[35mserver/src/routes/orderRoutes.js[m[36m:[m[32m105[m[36m:[m  [1;31misActive[m: true,
+[35mserver/src/routes/payosRoutes.js[m[36m:[m[32m32[m[36m:[m      [1;31misActive[m: true,
+[35mserver/src/routes/reviewRoutes.js[m[36m:[m[32m61[m[36m:[m          [1;31misActive[m: true
+[35mserver/src/routes/reviewRoutes.js[m[36m:[m[32m66[m[36m:[m          [1;31misActive[m: true
+[35mserver/src/routes/reviewRoutes.js[m[36m:[m[32m238[m[36m:[m      [1;31misActive[m: true
+[35mserver/src/routes/reviewRoutes.js[m[36m:[m[32m243[m[36m:[m      [1;31misActive[m: true
+[35mserver/src/routes/variantManagerRoutes.js[m[36m:[m[32m82[m[36m:[m  [1;31misActive[m: true,
+[35mserver/src/routes/variantManagerRoutes.js[m[36m:[m[32m163[m[36m:[m        .select('name slug sku price stock [1;31misActive[m')
+[35mserver/src/routes/variantManagerRoutes.js[m[36m:[m[32m248[m[36m:[m      [1;31misActive[m: true
+[35mserver/src/routes/variantManagerRoutes.js[m[36m:[m[32m278[m[36m:[m  [1;31misActive[m: true,
+[35mserver/src/routes/variantManagerRoutes.js[m[36m:[m[32m328[m[36m:[m      const active = req.body?.[1;31misActive[m;
+[35mserver/src/routes/variantManagerRoutes.js[m[36m:[m[32m348[m[36m:[m      if (!active && variant.[1;31misActive[m) {
+[35mserver/src/routes/variantManagerRoutes.js[m[36m:[m[32m352[m[36m:[m            [1;31misActive[m: true
+[35mserver/src/routes/variantManagerRoutes.js[m[36m:[m[32m365[m[36m:[m      variant.[1;31misActive[m = active;

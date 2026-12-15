@@ -130,10 +130,7 @@ cookie: {
 
 
 
-app.use((req, res, next) => {
-  res.locals.user = req.session.user || null;
-
-  app.use(async (req, res, next) => {
+app.use(async (req, res, next) => {
   try {
     const sessionUser = req.session?.user;
 
@@ -182,6 +179,9 @@ app.use((req, res, next) => {
   }
 });
 
+app.use((req, res, next) => {
+  res.locals.user = req.session.user || null;
+
   res.locals.path = req.path;
   res.locals.csrfToken = '';
   res.locals.googleOAuthEnabled = false;
@@ -196,9 +196,9 @@ app.use((req, res, next) => {
 
 
 
-app.use('/', authRoutes);
-
 app.use(requireSameOrigin);
+
+app.use('/', authRoutes);
 
 app.use('/admin/variants', variantManagerRoutes);
 
