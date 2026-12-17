@@ -42,7 +42,26 @@ toast.append(symbolEl, messageEl);
 
  
   stack.appendChild(toast);
-  setTimeout(() => toast.remove(), 3300);
+  const closeBtn = document.createElement('button');
+
+closeBtn.type = 'button';
+closeBtn.className = 'flash-close';
+closeBtn.setAttribute('aria-label', 'Đóng thông báo');
+closeBtn.textContent = '×';
+
+toast.appendChild(closeBtn);
+
+function dismiss() {
+  clearTimeout(timer);
+  window.removeEventListener('pagehide', dismiss);
+  toast.remove();
+}
+
+const timer = setTimeout(dismiss, 3300);
+
+closeBtn.addEventListener('click', dismiss);
+
+window.addEventListener('pagehide', dismiss);
 }
 
 
@@ -82,7 +101,15 @@ async function addToCart(productId, productName, image = '') {
   if (!select) return;
 
   const variantId = select.value;
-  const quantity = Number(qtyInput?.value || 1);
+ if (
+  !qtyInput ||
+  qtyInput.disabled ||
+  !qtyInput.reportValidity()
+) {
+  return;
+}
+
+const quantity = qtyInput.valueAsNumber;
 
   try {
     const response = await fetch('/api/cart/items', {
@@ -641,7 +668,23 @@ if (variantSkuEl) {
     stockEl.textContent = stock > 0 ? `Còn ${stock} sản phẩm` : 'Tạm hết hàng';
     stockEl.style.color = stock > 0 ? 'var(--success)' : 'var(--danger)';
   }
-  if (qty) qty.max = Math.max(1, stock);
+ if (qty) {
+  qty.required = true;
+  qty.disabled = stock <= 0;
+
+  qty.max = String(
+    Math.max(1, Math.min(stock, 99))
+  );
+
+  const n = qty.valueAsNumber;
+
+  const valid =
+    Number.isInteger(n) && n >= 1;
+
+  qty.value = qty.disabled
+    ? ''
+    : String(valid ? Math.min(n, stock, 99) : 1);
+}
   const addButton = document.getElementById('addToCartBtn');
   if (addButton) addButton.disabled = stock <= 0;
 
@@ -820,6 +863,41 @@ function initMobileNav() {
     const open = nav?.classList.toggle('open');
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
+
+
+
+    if (toggle && nav) {
+
+    function closeMenu() {
+      nav.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', e => {
+      if (
+        !nav.contains(e.target) &&
+        !toggle.contains(e.target)
+      ) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+
+      if (
+        e.key !== 'Escape' ||
+        !nav.classList.contains('open')
+      ) return;
+
+      if (nav.querySelector('details[open]')) return;
+
+      closeMenu();
+      toggle.focus();
+
+    });
+
+  }
+
 
 
   const filterToggle =
