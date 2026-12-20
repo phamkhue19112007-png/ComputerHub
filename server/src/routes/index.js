@@ -124,6 +124,13 @@ router.post(
     }
 
     if (email !== account.email) {
+
+      if (!account.passwordHash) {
+  return res.status(403).send(
+    'Bạn cần tạo mật khẩu trước khi đổi email.'
+  );
+}
+
       const currentPassword = String(
         req.body.current_password || ""
       );
@@ -216,6 +223,9 @@ router.post(
       );
     }
 
+
+
+
     if (newPassword !== confirmPassword) {
       return res.status(400).send(
         "Mật khẩu xác nhận không khớp."
@@ -227,31 +237,74 @@ router.post(
       isActive: true
     });
 
+
+
+
     if (!account) {
       return res.status(403).send(
         "Tài khoản không hoạt động."
       );
     }
 
-    const correct = await bcrypt.compare(
-      oldPassword,
-      account.passwordHash
+
+
+
+
+
+
+    // Trường hợp 1: Tài khoản đã có mật khẩu
+if (account.passwordHash) {
+
+  const correct = await bcrypt.compare(
+    oldPassword,
+    account.passwordHash
+  );
+
+  if (!correct) {
+    return res.status(403).send(
+      "Mật khẩu hiện tại không đúng."
     );
+  }
 
-    if (!correct) {
-      return res.status(403).send(
-        "Mật khẩu hiện tại không đúng."
-      );
-    }
+  const samePassword = await bcrypt.compare(
+    newPassword,
+    account.passwordHash
+  );
 
-    if (await bcrypt.compare(
-      newPassword,
-      account.passwordHash
-    )) {
-      return res.status(400).send(
-        "Mật khẩu mới phải khác mật khẩu hiện tại."
-      );
-    }
+  if (samePassword) {
+    return res.status(400).send(
+      "Mật khẩu mới phải khác mật khẩu hiện tại."
+    );
+  }
+
+}
+
+// Trường hợp 2: Tài khoản Google chưa có mật khẩu
+else {
+
+  const authenticatedAt = Number(
+    req.session.googleAuthenticatedAt || 0
+  );
+
+  const validGoogleLogin =
+    account.googleSub &&
+    Number.isFinite(authenticatedAt) &&
+    authenticatedAt > 0 &&
+    authenticatedAt <= Date.now() &&
+    Date.now() - authenticatedAt <= 5 * 60 * 1000;
+
+  if (!validGoogleLogin) {
+    return res.status(403).send(
+      "Vui lòng đăng nhập lại bằng Google trước khi tạo mật khẩu."
+    );
+  }
+
+}
+
+
+
+
+
 
     const passwordHash = await bcrypt.hash(
       newPassword,
@@ -439,6 +492,13 @@ router.post(
     });
 
     if (!account) {
+
+      if (!account.passwordHash) {
+  return res.status(403).send(
+    'Bạn cần tạo mật khẩu trước khi xóa tài khoản.'
+  );
+}
+
       return res.status(403).send(
         "Không được phép xóa tài khoản này."
       );

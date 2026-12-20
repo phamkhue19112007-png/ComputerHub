@@ -4,8 +4,23 @@ const userSchema = new mongoose.Schema(
   {
     fullName: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, trim: true, lowercase: true },
-    passwordHash: { type: String, required: true },
    
+   
+    passwordHash: {
+  type: String,
+  default: null,
+  required: function () {
+    return !this.googleSub;
+  }
+},
+
+googleSub: {
+  type: String,
+  unique: true,
+  sparse: true
+},
+   
+
    phone: {
   type: String,
   trim: true,

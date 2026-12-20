@@ -73,14 +73,38 @@
 </div>
 
 <div class="full">
-  <label>
-    <input
-      type="checkbox"
-      name="save_as_default"
-      value="on"
-    >
-    Lưu địa chỉ này làm mặc định cho lần sau
-  </label>
+
+
+
+
+
+
+  <label
+  class="checkout-default-option"
+  for="checkoutSaveDefault"
+>
+  <input
+    id="checkoutSaveDefault"
+    type="checkbox"
+    name="save_as_default"
+    value="on"
+  >
+
+  <span>
+    <strong>Đặt làm địa chỉ mặc định</strong>
+
+    <small>
+      Tự động sử dụng địa chỉ này cho
+      những lần mua hàng tiếp theo.
+    </small>
+  </span>
+</label>
+
+
+
+
+
+
 </div>
 
         <div class="checkout-nav"><span></span><button type="button" class="btn checkout-next" data-from="1">Tiếp tục →</button></div>
@@ -142,36 +166,30 @@
   </option>
 </select>
 
-<div
-  id="bankQrPanel"
-  class="payment-qr-panel"
-  hidden
->
-  <h3>Thanh toán bằng mã QR</h3>
 
-  <p>
-    Quét mã bằng ứng dụng ngân hàng để thanh toán.
+
+  <div id="bankQrPanel"
+     class="payment-qr-panel"
+     hidden>
+
+  <h3>Thanh toán chuyển khoản</h3>
+
+  <p class="muted">
+    Mã VietQR sẽ được tạo sau khi
+    bạn xác nhận đặt hàng.
   </p>
 
-  <div
-   class="payment-qr-content"
-    style="text-align:center; padding:24px; background:white; border-radius:14px;"
-  >
-    <p>Chưa tạo mã QR thanh toán.</p>
+  <div class="bank-payment-guide">
+    <strong>Cách thanh toán</strong>
 
-    <p class="small muted">
-      Mã QR thật sẽ xuất hiện sau khi đơn hàng
-      được xác nhận và hệ thống tạo yêu cầu thanh toán.
-    </p>
+    <ol>
+      <li>Xác nhận thông tin đơn hàng.</li>
+      <li>Mở ứng dụng ngân hàng và quét mã QR.</li>
+      <li>Chờ hệ thống tự động xác nhận giao dịch.</li>
+    </ol>
   </div>
 
-  <p class="small muted" style="margin-top:15px">
-    Số tiền chuyển khoản sẽ được lấy từ đơn hàng
-    đã lưu trong MongoDB, sau khi áp dụng các ưu đãi hợp lệ
-    và điểm thành viên.
-  </p>
 </div>
-
 
 
 

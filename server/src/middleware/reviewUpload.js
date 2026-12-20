@@ -1,4 +1,4 @@
-
+const os = require('node:os');
 const multer = require('multer');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -12,14 +12,18 @@ const ffprobe = require('ffprobe-static');
 
 const run = promisify(execFile);
 
-const tempDir = path.resolve(
-  __dirname,
-  '../../uploads/review-temp'
+const uploadsDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'computerhub')
+  : path.resolve(__dirname, '../../uploads');
+
+const tempDir = path.join(
+  uploadsDir,
+  'review-temp'
 );
 
-const mediaDir = path.resolve(
-  __dirname,
-  '../../uploads/reviews'
+const mediaDir = path.join(
+  uploadsDir,
+  'reviews'
 );
 
 fs.mkdirSync(tempDir, { recursive: true });
@@ -61,31 +65,110 @@ const upload = multer({
   { name: 'video', maxCount: 1 }
 ]);
 
+
+
+
+
+
 function receiveReviewFiles(req, res, next) {
-  upload(req, res, error => {
-    if (error) {
-      return res.status(400).json({
-        success: false,
-        message:
-          'Tối đa 5 ảnh và 1 video; ' +
-          'video không quá 30 MB.'
-      });
+
+  upload(req, res, async error => {
+
+    try {
+
+      // Kiểm tra lỗi do Multer trả về
+      if (error) {
+
+        await cleanupTemp(req);
+
+        return res.status(400).json({
+          success: false,
+          message:
+            'Tệp không hợp lệ. Tối đa 5 ảnh và 1 video.'
+        });
+
+      }
+
+      // Lấy danh sách tất cả file được gửi lên
+      const files = allUploaded(req);
+
+      // Cộng tổng dung lượng các file
+      const totalBytes = files.reduce(
+        (sum, file) => sum + file.size,
+        0
+      );
+
+      // Giới hạn tổng dung lượng khi chạy Vercel
+      if (
+        process.env.VERCEL &&
+        totalBytes > 4 * 1024 * 1024
+      ) {
+
+        await cleanupTemp(req);
+
+        return res.status(413).json({
+          success: false,
+          message:
+            'Tổng dung lượng ảnh và video không được vượt quá 4 MiB.'
+        });
+
+      }
+
+      // Hợp lệ thì cho phép xử lý tiếp
+      return next();
+
+    } catch (error) {
+
+      return next(error);
+
     }
 
-    next();
   });
+
 }
+
+
+
+
+
 
 function allUploaded(req) {
   return Object.values(req.files || {}).flat();
 }
 
 async function removePaths(paths) {
+
   await Promise.all(
-    paths.map(p =>
-      fsp.unlink(p).catch(() => {})
-    )
+
+    paths.map(async file => {
+
+      try {
+
+        if (file.startsWith('https://')) {
+
+          const { del } = await import('@vercel/blob');
+
+          await del(file);
+
+        } else {
+
+          await fsp.unlink(file);
+
+        }
+
+      } catch (error) {
+
+        console.warn(
+          'Không dọn được media:',
+          error.name
+        );
+
+      }
+
+    })
+
   );
+
 }
 
 async function cleanupTemp(req) {
@@ -108,6 +191,37 @@ async function videoDuration(filePath) {
   });
 
   return Number(stdout.trim());
+}
+
+async function publishMedia(
+  localPath,
+  name,
+  savedPaths
+) {
+
+  if (!process.env.VERCEL) {
+    return '/review-media/' + name;
+  }
+
+  const { put } = await import('@vercel/blob');
+
+  const buffer = await fsp.readFile(localPath);
+
+  const blob = await put(
+    'reviews/' + name,
+    buffer,
+    {
+      access: 'public',
+      addRandomSuffix: false
+    }
+  );
+
+  savedPaths.push(blob.url);
+
+  await fsp.unlink(localPath).catch(() => {});
+
+  return blob.url;
+
 }
 
 async function saveReviewMedia(req) {
@@ -155,7 +269,9 @@ async function saveReviewMedia(req) {
         .webp({ quality: 82 })
         .toFile(target);
 
-      savedImages.push('/review-media/' + name);
+     savedImages.push(
+  await publishMedia(target, name, savedPaths)
+);
     }
 
     if (videos.length) {
@@ -206,7 +322,11 @@ async function saveReviewMedia(req) {
 
       await fsp.rename(video.path, target);
 
-      videoUrl = '/review-media/' + name;
+     videoUrl = await publishMedia(
+  target,
+  name,
+  savedPaths
+);
     }
 
     return {

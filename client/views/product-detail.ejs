@@ -294,6 +294,18 @@ data-is-base="<%= String(v.id) === String(product.id) %>"
             accept="video/mp4,video/webm"
           >
 
+
+          <% if (reviewMaxTotalBytes > 0) { %>
+
+  <p class="small muted">
+    Tổng dung lượng tất cả ảnh và video
+    không được vượt quá 4 MiB.
+  </p>
+
+<% } %>
+
+
+
           <div
             id="reviewPreview"
             class="review-media"
@@ -651,6 +663,36 @@ form.addEventListener('submit', async event => {
 
   const selectedImages = [...images.files];
   const selectedVideo = video.files[0];
+
+
+
+  const maxTotalBytes = Number(
+  '<%= reviewMaxTotalBytes %>'
+);
+
+const totalImageBytes = selectedImages.reduce(
+  (sum, file) => sum + file.size,
+  0
+);
+
+const totalVideoBytes =
+  selectedVideo ? selectedVideo.size : 0;
+
+const totalBytes =
+  totalImageBytes + totalVideoBytes;
+
+if (
+  maxTotalBytes > 0 &&
+  totalBytes > maxTotalBytes
+) {
+
+  notice.textContent =
+    'Tổng dung lượng ảnh và video không được vượt quá 4 MiB.';
+
+  return;
+
+}
+
 
 
  if (

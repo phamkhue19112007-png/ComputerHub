@@ -17,6 +17,40 @@ async function canReviewProduct(userId, productId) {
   }));
 }
 
+function isReviewMedia(url, isImage) {
+
+  if (typeof url !== 'string') {
+    return false;
+  }
+
+  const extension = isImage
+    ? /\.webp$/
+    : /\.(mp4|webm)$/;
+
+  if (
+    /^\/review-media\/[a-z0-9-]+\.(webp|mp4|webm)$/.test(url)
+  ) {
+    return extension.test(url);
+  }
+
+  try {
+    const parsed = new URL(url);
+
+    return (
+      parsed.protocol === 'https:' &&
+      parsed.origin === process.env.REVIEW_BLOB_ORIGIN &&
+      /^\/reviews\/[a-z0-9-]+\.(webp|mp4|webm)$/.test(
+        parsed.pathname
+      ) &&
+      extension.test(parsed.pathname)
+    );
+
+  } catch {
+    return false;
+  }
+
+}
+
 async function getPublicReviews(productId) {
   const purchasers = await Order.distinct('user', {
     'items.product': productId,
@@ -37,16 +71,15 @@ async function getPublicReviews(productId) {
     rating: row.rating,
     comment: row.comment,
 
-    images: (row.images || []).filter(url =>
-      /^\/review-media\/[a-z0-9-]+\.webp$/.test(url)
-    ),
 
-    videoUrl:
-      /^\/review-media\/[a-z0-9-]+\.(mp4|webm)$/.test(
-        row.videoUrl || ''
-      )
-        ? row.videoUrl
-        : null,
+  images: (row.images || []).filter(
+  url => isReviewMedia(url, true)
+),
+
+videoUrl: isReviewMedia(row.videoUrl, false)
+  ? row.videoUrl
+  : null,
+
 
     created_at: row.createdAt,
 edited_at: row.editedAt || null

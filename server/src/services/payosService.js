@@ -3,11 +3,36 @@ const { PayOS } = require('@payos/node');
 
 // Kiểm tra đã có đủ khóa payOS chưa
 function isPayOSReady() {
-  return Boolean(
+
+  const hasKeys = Boolean(
     process.env.PAYOS_CLIENT_ID &&
     process.env.PAYOS_API_KEY &&
     process.env.PAYOS_CHECKSUM_KEY
   );
+
+  if (!hasKeys) {
+    return false;
+  }
+
+  try {
+
+    const url = new URL(
+      process.env.APP_BASE_URL
+    );
+
+    return (
+      url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      url.pathname === '/' &&
+      !url.search &&
+      !url.hash
+    );
+
+  } catch {
+    return false;
+  }
+
 }
 
 // Tạo kết nối payOS

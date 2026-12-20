@@ -157,28 +157,40 @@
         Tương đương <%= money(profile.loyalty_points*POINT_VALUE_VND) %> khi sử dụng.</span></div></section>
   <section class="panel"><h2>Bảo mật</h2><p class="panel-subtitle"><%= hasPassword?'Đổi mật khẩu bằng cách xác nhận mật khẩu hiện tại.':'Tài khoản mới chưa có mật khẩu. Hãy tạo mật khẩu trước khi đăng xuất.' %></p>
     
-   <form
+
+
+
+
+
+
+  
+<form
   method="post"
   action="/profile/password"
   class="account-form"
 >
+
   <input
     type="hidden"
     name="_account_token"
     value="<%= accountToken %>"
   >
 
-  <label for="currentPassword">
-    Mật khẩu hiện tại
-  </label>
+  <% if (hasPassword) { %>
 
-  <input
-    id="currentPassword"
-    type="password"
-    name="current_password"
-    autocomplete="current-password"
-    required
-  >
+    <label for="currentPassword">
+      Mật khẩu hiện tại
+    </label>
+
+    <input
+      id="currentPassword"
+      name="current_password"
+      type="password"
+      autocomplete="current-password"
+      required
+    >
+
+  <% } %>
 
   <label for="newPassword">
     Mật khẩu mới
@@ -186,43 +198,49 @@
 
   <input
     id="newPassword"
-    type="password"
     name="new_password"
-    autocomplete="new-password"
+    type="password"
     minlength="8"
+    autocomplete="new-password"
     required
   >
 
   <label for="confirmPassword">
-    Nhập lại mật khẩu mới
+    Xác nhận mật khẩu mới
   </label>
 
   <input
     id="confirmPassword"
-    type="password"
     name="confirm_password"
-    autocomplete="new-password"
+    type="password"
     minlength="8"
+    autocomplete="new-password"
     required
   >
 
-  <label class="account-checkline">
+  <label>
     <input
       type="checkbox"
       id="showProfilePasswords"
     >
-    Hiển thị mật khẩu đang nhập
+    Hiển thị mật khẩu
   </label>
 
-  <p class="small muted">
-    Bạn sẽ cần đăng nhập lại sau khi đổi mật khẩu.
-  </p>
-
   <button type="submit" class="btn">
-    Đổi mật khẩu
+    <%= hasPassword
+      ? 'Đổi mật khẩu'
+      : 'Tạo mật khẩu' %>
   </button>
 
 </form>
+
+
+
+
+
+
+
+
     
     </section>
 </div>

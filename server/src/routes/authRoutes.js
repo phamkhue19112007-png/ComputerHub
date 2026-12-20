@@ -1,8 +1,35 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const { OAuth2Client } = require('google-auth-library');
+const { randomBytes } = require('node:crypto');
 const User = require('../models/User');
 
 const router = express.Router();
+
+function googleEnabled() {
+  return Boolean(
+    process.env.GOOGLE_CLIENT_ID &&
+    process.env.GOOGLE_CLIENT_SECRET &&
+    process.env.GOOGLE_REDIRECT_URI
+  );
+}
+
+function createGoogleClient() {
+  return new OAuth2Client(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    process.env.GOOGLE_REDIRECT_URI
+  );
+}
+
+function saveSession(req) {
+  return new Promise((resolve, reject) => {
+    req.session.save(error => {
+      if (error) reject(error);
+      else resolve();
+    });
+  });
+}
 
 function sessionUser(user) {
   return {
@@ -20,7 +47,7 @@ function authView(res, mode, values = {}, error = null, status = 200) {
     mode,
     values,
     error,
-    googleOAuthEnabled: false
+    googleOAuthEnabled: googleEnabled()
   });
 }
 
@@ -70,10 +97,20 @@ router.post('/login', async (req, res) => {
     }
 
     const storedHash = getStoredPasswordHash(user);
-    if (!storedHash) {
-      console.error('[AUTH LOGIN] User không có password hash:', email);
-      return authView(res, 'login', { email }, 'Tài khoản chưa có mật khẩu hợp lệ.', 500);
-    }
+
+    
+   
+   if (!storedHash) {
+  return authView(
+    res,
+    'login',
+    { email },
+    'Hãy đăng nhập bằng Google.',
+    401
+  );
+}
+
+
 
     const passwordOk = await bcrypt.compare(password, storedHash);
     if (!passwordOk) {
@@ -200,5 +237,175 @@ router.post('/logout', (req, res) => {
     return res.redirect('/login');
   });
 });
+
+
+router.get('/auth/google', async (req, res, next) => {
+  if (req.session?.user) {
+    return res.redirect('/');
+  }
+
+  if (!googleEnabled()) {
+    return res.status(503).send(
+      'Google Login chưa được cấu hình.'
+    );
+  }
+
+  try {
+    const googleClient = createGoogleClient();
+
+    const state = randomBytes(32).toString('hex');
+    const nonce = randomBytes(32).toString('hex');
+
+    const {
+      codeVerifier,
+      codeChallenge
+    } = await googleClient.generateCodeVerifierAsync();
+
+    req.session.googleOAuth = {
+      state,
+      nonce,
+      codeVerifier,
+      createdAt: Date.now()
+    };
+
+    const url = googleClient.generateAuthUrl({
+      scope: ['openid', 'email', 'profile'],
+      state,
+      nonce,
+      code_challenge: codeChallenge,
+      code_challenge_method: 'S256',
+      prompt: 'select_account'
+    });
+
+    await saveSession(req);
+
+    return res.redirect(url);
+
+  } catch (error) {
+    next(error);
+  }
+});
+
+
+router.get('/auth/google/callback', async (req, res) => {
+  if (!googleEnabled() || req.session?.user) {
+    return res.redirect('/login');
+  }
+
+  try {
+    const pending = req.session.googleOAuth;
+
+    delete req.session.googleOAuth;
+    await saveSession(req);
+
+    const { code, state } = req.query;
+
+    if (
+      !pending ||
+      state !== pending.state ||
+      typeof code !== 'string' ||
+      Date.now() - pending.createdAt > 10 * 60 * 1000
+    ) {
+      return authView(
+        res, 'login', {},
+        'Phiên Google không hợp lệ hoặc đã hết hạn.',
+        400
+      );
+    }
+
+    const googleClient = createGoogleClient();
+
+    const { tokens } = await googleClient.getToken({
+      code,
+      codeVerifier: pending.codeVerifier
+    });
+
+    const ticket = await googleClient.verifyIdToken({
+      idToken: tokens.id_token,
+      audience: process.env.GOOGLE_CLIENT_ID
+    });
+
+    const profile = ticket.getPayload();
+
+    if (
+      !profile?.sub ||
+      !profile.email ||
+      profile.email_verified !== true ||
+      profile.nonce !== pending.nonce
+    ) {
+      return authView(
+        res, 'login', {},
+        'Không xác minh được tài khoản Google.',
+        401
+      );
+    }
+
+    const email = profile.email.trim().toLowerCase();
+
+    let user = await User.findOne({
+      googleSub: profile.sub
+    });
+
+    if (!user) {
+      const existing = await User.findOne({ email });
+
+      if (existing) {
+        return authView(
+          res, 'login', {},
+          'Email đã tồn tại. Hãy đăng nhập bằng tài khoản đã đăng ký.',
+          409
+        );
+      }
+
+      user = await User.create({
+        fullName: profile.name || email,
+        email,
+        googleSub: profile.sub,
+        role: 'customer',
+        isActive: true
+      });
+    }
+
+    if (
+      user.isActive !== true ||
+      user.isBanned === true ||
+      user.deletedAt ||
+      user.role !== 'customer'
+    ) {
+      return authView(
+        res, 'login', {},
+        'Tài khoản không được phép đăng nhập Google.',
+        403
+      );
+    }
+
+    await new Promise((resolve, reject) => {
+      req.session.regenerate(error => {
+        if (error) reject(error);
+        else resolve();
+      });
+    });
+
+    req.session.user = sessionUser(user);
+    req.session.googleAuthenticatedAt = Date.now();
+
+    req.session.flash =
+      'Đăng nhập Google thành công!';
+
+    await saveSession(req);
+
+    return res.redirect('/');
+
+  } catch (error) {
+    console.error('[GOOGLE LOGIN]', error.name);
+
+    return authView(
+      res, 'login', {},
+      'Không thể đăng nhập bằng Google. Vui lòng thử lại.',
+      500
+    );
+  }
+});
+
 
 module.exports = router;

@@ -2584,3 +2584,180 @@ button:focus-visible {
   }
 }
 
+
+
+
+.checkout-default-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  margin-top: 18px;
+
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+
+  cursor: pointer;
+}
+
+.checkout-default-option input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+
+  margin: 3px 0 0;
+  padding: 0;
+
+  appearance: auto;
+  accent-color: var(--primary);
+
+  cursor: pointer;
+}
+
+.checkout-default-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.checkout-default-text strong {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.checkout-default-text small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.checkout-default-option:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+
+
+.google-login-divider {
+  text-align: center;
+  margin: 18px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.google-login-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 48px;
+
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.google-login-btn:hover {
+  background: var(--surface-2);
+  border-color: var(--primary);
+}
+
+.google-letter {
+  color: #4285f4;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+
+
+
+.bank-payment-guide {
+  padding: 16px;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.bank-payment-guide ol {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  line-height: 1.8;
+  color: var(--text-2);
+}
+
+#bankQrPanel[hidden] {
+  display: none;
+}
+
+
+
+
+.checkout-default-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 16px 18px;
+  margin-top: 18px;
+
+  border: 1px solid var(--line);
+  border-radius: 14px;
+
+  background: var(--surface-2);
+  color: var(--text);
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.checkout-default-option:hover {
+  border-color: var(--primary);
+}
+
+.checkout-default-option:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.checkout-default-option input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+
+  margin: 0;
+  padding: 0;
+
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.checkout-default-option > span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.checkout-default-option strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.checkout-default-option small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.checkout-default-option:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+
+
+

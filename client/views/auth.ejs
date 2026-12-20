@@ -63,6 +63,24 @@
       <button class="btn auth-submit" type="submit"><span><%= mode==='login'?'Đăng nhập':'Tạo tài khoản' %></span><b>→</b></button>
     </form>
 
+
+    <% if (googleOAuthEnabled) { %>
+
+  <div class="google-login-divider">
+    <span>Hoặc tiếp tục với</span>
+  </div>
+
+  <a href="/auth/google"
+     class="google-login-btn">
+
+    <span class="google-letter">G</span>
+    Đăng nhập bằng Google
+
+  </a>
+
+<% } %>
+
+
     <% if(mode==='login'){ %>
       <p class="auth-foot">Chưa có tài khoản? <a class="link" href="/register">Đăng ký miễn phí</a></p>
     <% } else { %>

@@ -46,6 +46,9 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
+if (process.env.VERCEL) {
+  app.set('trust proxy', 1);
+}
 
 const sessionSecret =
   process.env.SESSION_SECRET;
@@ -181,6 +184,11 @@ app.use(async (req, res, next) => {
 
 app.use((req, res, next) => {
   res.locals.user = req.session.user || null;
+
+  res.locals.reviewMaxTotalBytes =
+  process.env.VERCEL
+    ? 4 * 1024 * 1024
+    : 0;
 
   res.locals.path = req.path;
   res.locals.csrfToken = '';

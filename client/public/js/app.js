@@ -621,8 +621,21 @@ function useSavedAddress(button) {
     }
   }
 
+
+
   document.querySelectorAll('.saved-address-btn')
-    .forEach(item => item.classList.remove('active'));
+  .forEach(button => {
+
+    button.addEventListener('click', () => {
+      useSavedAddress(button);
+    });
+
+    if (button.dataset.default === 'true') {
+      button.classList.add('active');
+    }
+
+  });
+
 
   button.classList.add('active');
 
