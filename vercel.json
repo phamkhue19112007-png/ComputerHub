@@ -1,8 +1,9 @@
 {
+  "buildCommand": "npm run prepare:public",
   "functions": {
     "server.js": {
-      "includeFiles": "{client/views/**,node_modules/ffprobe-static/bin/linux/x64/ffprobe}",
-      "excludeFiles": "node_modules/ffprobe-static/bin/{darwin,win32,linux/ia32}/**"
+      "includeFiles": "{client/views/**,node_modules/ffprobe-static/bin/linux/x64/ffprobe,server/node_modules/ffprobe-static/bin/linux/x64/ffprobe}",
+      "excludeFiles": "{node_modules,server/node_modules}/ffprobe-static/bin/{darwin,win32,linux/ia32}/**"
     }
   }
 }

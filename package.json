@@ -1,0 +1,17 @@
+{
+  "name": "computerhub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "npm --prefix server start",
+    "dev": "npm --prefix server run dev",
+    "prepare:public": "node prepare-public.js"
+  },
+  "workspaces": [
+    "server"
+  ]
+}

@@ -17,3 +17,21 @@ server/scripts/fixAdmin.js
 
 /connected
 /t
+
+
+
+# Dependencies
+node_modules/
+server/node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+server/.env
+
+# Vercel
+.vercel/
+
+# Generated static assets
+/public/
