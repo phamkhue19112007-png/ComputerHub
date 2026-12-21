@@ -5,7 +5,7 @@ const path = require('path');
 const mongoose = require('mongoose');
 const Order = require('./models/Order');
 const session = require('express-session');
-const MongoStore = require('connect-mongo');
+const { MongoStore } = require('connect-mongo');
 
 const User = require("./models/User");
 
