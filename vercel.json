@@ -1,9 +1,18 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run prepare:public",
+  "outputDirectory": "public",
   "functions": {
-    "server.js": {
-      "includeFiles": "{client/views/**,node_modules/ffprobe-static/bin/linux/x64/ffprobe,server/node_modules/ffprobe-static/bin/linux/x64/ffprobe}",
+    "api/index.js": {
+      "maxDuration": 60,
+      "includeFiles": "{client/views/**,server/views/**,node_modules/ffprobe-static/bin/linux/x64/ffprobe,server/node_modules/ffprobe-static/bin/linux/x64/ffprobe}",
       "excludeFiles": "{node_modules,server/node_modules}/ffprobe-static/bin/{darwin,win32,linux/ia32}/**"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ]
 }
