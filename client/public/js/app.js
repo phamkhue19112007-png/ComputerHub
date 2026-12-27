@@ -5,6 +5,10 @@ const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.conte
 let checkoutDiscount = null;
 let checkoutStep = 1;
 
+let checkoutQuote = null;
+let checkoutRenderVersion = 0;
+let discountCheckVersion = 0;
+
 let checkoutAvailablePoints = 0;
 let checkoutDebtPoints = 0;
 
@@ -345,6 +349,7 @@ try {
 
 
   if (!items.length) {
+    
     root.innerHTML = `<div class="empty-state"><div class="empty-icon">🛒</div><h3>Giỏ hàng đang trống</h3><p>Chọn một sản phẩm và phiên bản phù hợp để bắt đầu.</p><a class="btn" href="/products">Khám phá sản phẩm</a></div>`;
     const actions = document.querySelector('.cart-actions');
     if (actions) actions.style.display = 'none';
@@ -394,7 +399,10 @@ async function checkDiscount() {
 
   if (!input || !message) return;
 
-  checkoutDiscount = null;
+  const version = ++discountCheckVersion;
+
+checkoutDiscount = null;
+checkoutQuote = null;
 
   const code = input.value.trim().toUpperCase();
 
@@ -439,6 +447,13 @@ async function checkDiscount() {
 
     const data = await response.json();
 
+    if (
+  version !== discountCheckVersion ||
+  input.value.trim().toUpperCase() !== code
+) {
+  return;
+}
+
     if (!response.ok) {
       throw new Error(
         data.message || 'Không thể kiểm tra mã.'
@@ -460,6 +475,7 @@ async function checkDiscount() {
       : 'var(--danger)';
 
   } catch (error) {
+    if (version !== discountCheckVersion) return;
     message.textContent = error.message;
     message.style.color = 'var(--danger)';
   }
@@ -516,13 +532,25 @@ async function loadCheckoutLoyalty() {
 async function renderCheckout() {
   const root = document.getElementById('checkoutSummary');
 
-  if (!root) return;
+  if (!root || !document.getElementById('checkoutForm')) {
+  return;
+}
+
+const version = ++checkoutRenderVersion;
+checkoutQuote = null;
 
   let items = [];
 
   try {
     const response = await fetch('/api/cart');
     const result = await response.json();
+
+    if (
+  version !== checkoutRenderVersion ||
+  !document.getElementById('checkoutForm')
+) {
+  return;
+}
 
     if (!response.ok || !result.success) {
       throw new Error(result.message || 'Không tải được giỏ hàng.');
@@ -566,6 +594,7 @@ if (
 
 
   if (!items.length) {
+    checkoutQuote = totals;
     root.innerHTML = '<div class="empty-state"><div class="empty-icon">🛒</div><h3>Chưa có sản phẩm</h3><p>Quay lại cửa hàng để thêm sản phẩm trước khi thanh toán.</p><a class="btn" href="/products">Xem sản phẩm</a></div>';
     return;
   }
@@ -588,13 +617,80 @@ function setCheckoutStep(step) {
   if (active && window.innerWidth < 821) active.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+
+
+
 function validateStep(step) {
-  const section = document.querySelector(`.checkout-step[data-step="${step}"]`);
-  if (!section) return true;
-  const fields = [...section.querySelectorAll('input[required],textarea[required],select[required]')];
-  for (const field of fields) {
-    if (!field.reportValidity()) return false;
+  const section = document.querySelector(
+    `.checkout-step[data-step="${step}"]`
+  );
+
+  if (!section) return false;
+
+  if (step === 2) {
+    const code = document
+      .getElementById('discount')
+      .value.trim().toUpperCase();
+
+    const input = document
+      .getElementById('loyaltyPointsInput');
+
+    const points = Number(input?.value || 0);
+
+    if (code && checkoutDiscount?.code !== code) {
+      setCheckoutStep(2);
+
+      showToast(
+        'Hãy kiểm tra mã giảm giá hoặc xóa mã.',
+        'error'
+      );
+
+      return false;
+    }
+
+    if (
+      !Number.isSafeInteger(points) ||
+      points < 0 ||
+      (
+        input &&
+        !input.disabled &&
+        !input.checkValidity()
+      ) ||
+      (input?.disabled && points !== 0)
+    ) {
+      setCheckoutStep(2);
+
+      showToast(
+        'Số điểm thành viên không hợp lệ.',
+        'error'
+      );
+
+      return false;
+    }
+
+    if (
+      !checkoutQuote ||
+      checkoutQuote.pointsUsed !== points
+    ) {
+      showToast(
+        'Đang cập nhật tổng tiền hoặc giỏ hàng trống. Hãy thử lại.',
+        'error'
+      );
+
+      return false;
+    }
   }
+
+  const fields = section.querySelectorAll(
+    'input[required],textarea[required],select[required]'
+  );
+
+  for (const field of fields) {
+    if (!field.reportValidity()) {
+      return false;
+    }
+  }
+
   return true;
 }
 
@@ -602,8 +698,14 @@ function validateStep(step) {
 
 
 
+
+
+
+
+
 function useSavedAddress(button) {
   const form = document.getElementById('checkoutForm');
+
   if (!form) return;
 
   const values = {
@@ -621,26 +723,16 @@ function useSavedAddress(button) {
     }
   }
 
-
-
   document.querySelectorAll('.saved-address-btn')
-  .forEach(button => {
-
-    button.addEventListener('click', () => {
-      useSavedAddress(button);
+    .forEach(item => {
+      item.classList.remove('active');
     });
-
-    if (button.dataset.default === 'true') {
-      button.classList.add('active');
-    }
-
-  });
-
 
   button.classList.add('active');
 
   showToast('Đã điền địa chỉ đã lưu.');
 }
+
 
 
 
@@ -964,7 +1056,18 @@ const checkoutForm = document.getElementById('checkoutForm');
 if (checkoutForm) {
 
 
+document.querySelectorAll('.saved-address-btn')
+  .forEach(button => {
 
+    button.addEventListener('click', () => {
+      useSavedAddress(button);
+    });
+
+    if (button.dataset.default === 'true') {
+      button.classList.add('active');
+    }
+
+  });
 
 const paymentMethodInput = checkoutForm.querySelector(
   '[name="payment_method"]'
@@ -992,15 +1095,48 @@ updatePaymentMethodUI();
 
 
 
-  checkoutForm.addEventListener('submit', async event => {
+ checkoutForm.addEventListener('submit', event => {
     event.preventDefault();
-    if (!validateStep(3)) return;
+});
+
+checkoutForm.addEventListener('keydown', event => {
+    if (
+        event.key !== 'Enter' ||
+        event.isComposing ||
+        event.target.tagName !== 'INPUT'
+    ) return;
+
+    event.preventDefault();
+
+    if (event.target.id === 'discount' && !event.repeat) {
+        checkDiscount();
+    }
+});
+
+const confirmOrderBtn =
+    document.getElementById('confirmOrderBtn');
+
+confirmOrderBtn.addEventListener('click', async () => {
+
+    if (checkoutStep !== 3 || confirmOrderBtn.disabled) {
+        return;
+    }
+
+  if (!validateStep(2) || !validateStep(3)) return;
+
+   if (!window.confirm(
+  `Xác nhận đặt hàng với tổng tiền ${fmt(checkoutQuote.total)}?`
+)) {
+  return;
+}
 
 
 
 const payload = Object.fromEntries(
   new FormData(checkoutForm).entries()
 );
+
+payload.expected_total = checkoutQuote.total;
 
 let checkoutRequestId = sessionStorage.getItem(
   'computerhub_checkout_request_id'
@@ -1029,7 +1165,9 @@ payload.points_used = Number(
 
 
 
-    const submit = checkoutForm.querySelector('[type="submit"]');
+   const submit = confirmOrderBtn;
+
+
     if (submit) { submit.disabled = true; submit.textContent = 'Đang tạo đơn hàng...'; }
     try {
 
@@ -1207,10 +1345,16 @@ if (summary) {
   document.querySelector('[name="points_used"]')?.addEventListener('input', renderCheckout);
 
 
+
+
 document.getElementById('discount')?.addEventListener(
   'input',
   () => {
+    discountCheckVersion++;
     checkoutDiscount = null;
+
+
+
 
     const message = document.getElementById('discountMsg');
 

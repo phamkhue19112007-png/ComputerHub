@@ -111,10 +111,16 @@ router.post('/', async (req, res, next) => {
       });
     }
 
-
+if (req.body?.confirmed !== true) {
+    return res.status(400).json({
+        success: false,
+        message: 'Bạn chưa xác nhận đặt hàng.'
+    });
+}
     
 const checkoutRequestId =
   req.body?.checkoutRequestId;
+
 
 if (
   typeof checkoutRequestId !== 'string' ||
@@ -727,7 +733,18 @@ totalAmount = Math.max(
 );
 
 
+if (
+  !Number.isSafeInteger(body.expected_total) ||
+  body.expected_total !== totalAmount
+) {
+  const error = new Error(
+    'Tổng tiền đã thay đổi. Vui lòng kiểm tra lại giỏ hàng.'
+  );
 
+  error.code = 'CART_CHANGED';
+
+  throw error;
+}
 
 // Chuẩn bị dữ liệu Order mới
 

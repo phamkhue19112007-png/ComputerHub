@@ -173,6 +173,11 @@
 <label for="paymentMethod">Chọn phương thức</label>
 
 <select id="paymentMethod" name="payment_method" required>
+
+  <option value="" selected disabled>
+  -- Chọn phương thức thanh toán --
+</option>
+
   <option value="COD">
     Thanh toán khi nhận hàng (COD)
   </option>
@@ -223,7 +228,17 @@
 
 
         <div class="secure-note">🔒 Thông tin đơn hàng được kiểm tra lại ở server: tồn kho, giá biến thể, mã giảm giá và điểm thành viên.</div>
-        <div class="checkout-nav"><button type="button" class="btn secondary checkout-prev" data-to="2">← Quay lại</button><button class="btn" type="submit">Xác nhận đặt hàng</button></div>
+        <div class="checkout-nav"><button type="button" class="btn secondary checkout-prev" data-to="2">← Quay lại</button>
+          
+         <button
+  class="btn"
+  type="button"
+  id="confirmOrderBtn"
+>
+  Xác nhận đặt hàng
+</button>
+        
+        </div>
       </section>
     </form>
 

@@ -293,25 +293,59 @@ router.get('/auth/google/callback', async (req, res) => {
   }
 
   try {
-    const pending = req.session.googleOAuth;
 
-    delete req.session.googleOAuth;
-    await saveSession(req);
 
-    const { code, state } = req.query;
+   const pending = req.session.googleOAuth;
+   const { code, state } = req.query;
 
-    if (
-      !pending ||
-      state !== pending.state ||
-      typeof code !== 'string' ||
-      Date.now() - pending.createdAt > 10 * 60 * 1000
-    ) {
-      return authView(
-        res, 'login', {},
+
+   
+
+   const hasPending = Boolean(pending);
+
+const stateMatches =
+    hasPending &&
+    typeof state === 'string' &&
+    state === pending.state;
+
+const hasCode =
+    typeof code === 'string' &&
+    code.length > 0;
+
+const expired =
+    hasPending &&
+    (
+        !Number.isFinite(pending.createdAt) ||
+        Date.now() - pending.createdAt > 10 * 60 * 1000
+    );
+
+if (
+    !hasPending ||
+    !stateMatches ||
+    !hasCode ||
+    expired
+) {
+    console.warn('[GOOGLE CALLBACK]', {
+        hasPending,
+        stateMatches,
+        hasCode,
+        expired
+    });
+
+    return authView(
+        res,
+        'login',
+        {},
         'Phiên Google không hợp lệ hoặc đã hết hạn.',
         400
-      );
-    }
+    );
+}
+
+delete req.session.googleOAuth;
+await saveSession(req);
+
+
+
 
     const googleClient = createGoogleClient();
 
