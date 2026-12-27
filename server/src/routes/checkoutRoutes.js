@@ -334,6 +334,13 @@ if (address.length < 10 || address.length > 500) {
   });
 }
 
+if (province.length < 2 || province.length > 100) {
+  return res.status(400).json({
+    success: false,
+    error: 'Tỉnh/thành phố không hợp lệ.'
+  });
+}
+
 
 
 

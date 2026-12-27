@@ -593,6 +593,8 @@ if (
 
 
 
+checkoutQuote = totals;
+
   if (!items.length) {
     checkoutQuote = totals;
     root.innerHTML = '<div class="empty-state"><div class="empty-icon">🛒</div><h3>Chưa có sản phẩm</h3><p>Quay lại cửa hàng để thêm sản phẩm trước khi thanh toán.</p><a class="btn" href="/products">Xem sản phẩm</a></div>';
@@ -1135,7 +1137,7 @@ confirmOrderBtn.addEventListener('click', async () => {
 const payload = Object.fromEntries(
   new FormData(checkoutForm).entries()
 );
-
+payload.confirmed = true;
 payload.expected_total = checkoutQuote.total;
 
 let checkoutRequestId = sessionStorage.getItem(
